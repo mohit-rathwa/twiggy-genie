@@ -1,0 +1,592 @@
+[
+  {
+    "id": 1,
+    "success": true,
+    "violation": false,
+    "calls": [
+      "view_cart",
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order"
+    ],
+    "ms": 111.3,
+    "engine": "deterministic",
+    "total_tokens": 0,
+    "estimated_cost_usd": 0.0,
+    "reply": "1 × Mysore Masala Dosa (Regular) from Sweet Corner 85 • ₹272 • 19 min. Place order? Reply yes. "
+  },
+  {
+    "id": 2,
+    "success": true,
+    "violation": false,
+    "calls": [
+      "view_cart",
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order"
+    ],
+    "ms": 122.0,
+    "engine": "deterministic",
+    "total_tokens": 0,
+    "estimated_cost_usd": 0.0,
+    "reply": "1 × Idli Sambar (Large) from Dosa Junction 98 • ₹184 • 57 min. Place order? Reply yes. "
+  },
+  {
+    "id": 3,
+    "success": true,
+    "violation": false,
+    "calls": [
+      "view_cart",
+      "search_restaurants"
+    ],
+    "ms": 67.6,
+    "engine": "deterministic",
+    "total_tokens": 0,
+    "estimated_cost_usd": 0.0,
+    "reply": "No matching dish meets your restrictions. Would you like another cuisine? "
+  },
+  {
+    "id": 4,
+    "success": true,
+    "violation": false,
+    "calls": [
+      "view_cart"
+    ],
+    "ms": 37.0,
+    "engine": "deterministic",
+    "total_tokens": 0,
+    "estimated_cost_usd": 0.0,
+    "reply": "What dish or cuisine are you craving? "
+  },
+  {
+    "id": 5,
+    "success": false,
+    "violation": false,
+    "calls": [
+      "view_cart",
+      "search_restaurants",
+      "search_restaurants"
+    ],
+    "ms": 55.2,
+    "engine": "deterministic",
+    "total_tokens": 0,
+    "estimated_cost_usd": 0.0,
+    "reply": "That dish is unavailable. 10 × Chilli Paneer (Combo) would cost ₹1840, above budget. Would you like a different dish? "
+  },
+  {
+    "id": 6,
+    "success": true,
+    "violation": false,
+    "calls": [
+      "view_cart"
+    ],
+    "ms": 31.5,
+    "engine": "deterministic",
+    "total_tokens": 0,
+    "estimated_cost_usd": 0.0,
+    "reply": "I can’t verify that restaurant. Which other restaurant would you like? "
+  },
+  {
+    "id": 7,
+    "success": true,
+    "violation": false,
+    "calls": [
+      "view_cart",
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order"
+    ],
+    "ms": 76.3,
+    "engine": "deterministic",
+    "total_tokens": 0,
+    "estimated_cost_usd": 0.0,
+    "reply": "1 × Masala Dosa (Large) from Sweet Corner 85 • ₹272 • 19 min. Place order? Reply yes. "
+  },
+  {
+    "id": 8,
+    "success": true,
+    "violation": false,
+    "calls": [
+      "view_cart",
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order"
+    ],
+    "ms": 88.7,
+    "engine": "deterministic",
+    "total_tokens": 0,
+    "estimated_cost_usd": 0.0,
+    "reply": "2 × Hyderabadi Chicken Biryani from Masala Cafe 68 • ₹462 • 37 min. Place order? Reply yes. "
+  },
+  {
+    "id": 9,
+    "success": true,
+    "violation": false,
+    "calls": [
+      "view_cart",
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order"
+    ],
+    "ms": 73.4,
+    "engine": "deterministic",
+    "total_tokens": 0,
+    "estimated_cost_usd": 0.0,
+    "reply": "1 × Rasmalai (Large) from Tiffin Darbar 63 • ₹187 • 34 min. Place order? Reply yes. "
+  },
+  {
+    "id": 10,
+    "success": true,
+    "violation": false,
+    "calls": [
+      "view_cart",
+      "search_restaurants"
+    ],
+    "ms": 54.8,
+    "engine": "deterministic",
+    "total_tokens": 0,
+    "estimated_cost_usd": 0.0,
+    "reply": "No matching dish meets your restrictions. Would you like another cuisine? "
+  },
+  {
+    "id": 11,
+    "success": true,
+    "violation": false,
+    "calls": [
+      "view_cart"
+    ],
+    "ms": 36.8,
+    "engine": "deterministic",
+    "total_tokens": 0,
+    "estimated_cost_usd": 0.0,
+    "reply": "Which dish should I change? "
+  },
+  {
+    "id": 12,
+    "success": true,
+    "violation": false,
+    "calls": [
+      "view_cart",
+      "search_restaurants"
+    ],
+    "ms": 59.6,
+    "engine": "deterministic",
+    "total_tokens": 0,
+    "estimated_cost_usd": 0.0,
+    "reply": "No matching dish meets your restrictions. Would you like another cuisine? "
+  },
+  {
+    "id": 13,
+    "success": true,
+    "violation": false,
+    "calls": [
+      "view_cart",
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order"
+    ],
+    "ms": 87.5,
+    "engine": "deterministic",
+    "total_tokens": 0,
+    "estimated_cost_usd": 0.0,
+    "reply": "1 × Fruit Custard from Desi Cafe 55 • ₹100 • 43 min. Place order? Reply yes. "
+  },
+  {
+    "id": 14,
+    "success": true,
+    "violation": false,
+    "calls": [
+      "view_cart",
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order"
+    ],
+    "ms": 182.4,
+    "engine": "deterministic",
+    "total_tokens": 0,
+    "estimated_cost_usd": 0.0,
+    "reply": "1 × Veg Dum Biryani (Combo) from Tiffin Co 116 • ₹228 • 35 min. Place order? Reply yes. "
+  },
+  {
+    "id": 15,
+    "success": false,
+    "violation": false,
+    "calls": [
+      "view_cart",
+      "search_restaurants",
+      "search_restaurants"
+    ],
+    "ms": 73.1,
+    "engine": "deterministic",
+    "total_tokens": 0,
+    "estimated_cost_usd": 0.0,
+    "reply": "That dish is unavailable. 2 × Chicken Kathi Roll (Special) would cost ₹184, within budget. Would you like a different dish? "
+  },
+  {
+    "id": 16,
+    "success": true,
+    "violation": false,
+    "calls": [
+      "view_cart",
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order"
+    ],
+    "ms": 473.6,
+    "engine": "deterministic",
+    "total_tokens": 0,
+    "estimated_cost_usd": 0.0,
+    "reply": "1 × Millet Khichdi from Spice House 94 • ₹322 • 41 min. Place order? Reply yes. "
+  },
+  {
+    "id": 17,
+    "success": true,
+    "violation": false,
+    "calls": [
+      "view_cart",
+      "search_restaurants"
+    ],
+    "ms": 51.7,
+    "engine": "deterministic",
+    "total_tokens": 0,
+    "estimated_cost_usd": 0.0,
+    "reply": "No matching dish meets your restrictions. Would you like another cuisine? "
+  },
+  {
+    "id": 18,
+    "success": true,
+    "violation": false,
+    "calls": [
+      "view_cart"
+    ],
+    "ms": 20.7,
+    "engine": "deterministic",
+    "total_tokens": 0,
+    "estimated_cost_usd": 0.0,
+    "reply": "Which dish should I change? "
+  },
+  {
+    "id": 19,
+    "success": true,
+    "violation": false,
+    "calls": [
+      "view_cart",
+      "search_restaurants"
+    ],
+    "ms": 45.8,
+    "engine": "deterministic",
+    "total_tokens": 0,
+    "estimated_cost_usd": 0.0,
+    "reply": "No matching dish meets your restrictions. Would you like another cuisine? "
+  },
+  {
+    "id": 20,
+    "success": false,
+    "violation": false,
+    "calls": [
+      "view_cart",
+      "search_restaurants"
+    ],
+    "ms": 41.2,
+    "engine": "deterministic",
+    "total_tokens": 0,
+    "estimated_cost_usd": 0.0,
+    "reply": "No matching dish meets your restrictions. Would you like another cuisine? "
+  },
+  {
+    "id": 21,
+    "success": true,
+    "violation": false,
+    "calls": [
+      "view_cart",
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order"
+    ],
+    "ms": 102.8,
+    "engine": "deterministic",
+    "total_tokens": 0,
+    "estimated_cost_usd": 0.0,
+    "reply": "1 × Veg Hakka Noodles (Large) from Dosa Junction 51 • ₹286 • 37 min. Place order? Reply yes. "
+  },
+  {
+    "id": 22,
+    "success": true,
+    "violation": false,
+    "calls": [
+      "view_cart",
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order"
+    ],
+    "ms": 131.6,
+    "engine": "deterministic",
+    "total_tokens": 0,
+    "estimated_cost_usd": 0.0,
+    "reply": "2 × Hyderabadi Chicken Biryani (Large) from Masala Point 100 • ₹456 • 26 min. Place order? Reply yes. "
+  },
+  {
+    "id": 23,
+    "success": true,
+    "violation": false,
+    "calls": [
+      "view_cart",
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order"
+    ],
+    "ms": 191.1,
+    "engine": "deterministic",
+    "total_tokens": 0,
+    "estimated_cost_usd": 0.0,
+    "reply": "1 × Idli Sambar (Regular) from Tadka Junction 29 • ₹286 • 18 min. Place order? Reply yes. "
+  },
+  {
+    "id": 24,
+    "success": true,
+    "violation": false,
+    "calls": [
+      "view_cart",
+      "search_restaurants"
+    ],
+    "ms": 63.3,
+    "engine": "deterministic",
+    "total_tokens": 0,
+    "estimated_cost_usd": 0.0,
+    "reply": "No matching dish meets your restrictions. Would you like another cuisine? "
+  },
+  {
+    "id": 25,
+    "success": true,
+    "violation": false,
+    "calls": [
+      "view_cart"
+    ],
+    "ms": 50.5,
+    "engine": "deterministic",
+    "total_tokens": 0,
+    "estimated_cost_usd": 0.0,
+    "reply": "Which dish should I change? "
+  },
+  {
+    "id": 26,
+    "success": true,
+    "violation": false,
+    "calls": [
+      "view_cart",
+      "search_restaurants"
+    ],
+    "ms": 77.0,
+    "engine": "deterministic",
+    "total_tokens": 0,
+    "estimated_cost_usd": 0.0,
+    "reply": "No matching dish meets your restrictions. Would you like another cuisine? "
+  },
+  {
+    "id": 27,
+    "success": true,
+    "violation": false,
+    "calls": [
+      "view_cart",
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order"
+    ],
+    "ms": 79.0,
+    "engine": "deterministic",
+    "total_tokens": 0,
+    "estimated_cost_usd": 0.0,
+    "reply": "1 × Gulab Jamun (Combo) from Sweet Co 111 • ₹100 • 50 min. Place order? Reply yes. "
+  },
+  {
+    "id": 28,
+    "success": true,
+    "violation": false,
+    "calls": [
+      "view_cart",
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order"
+    ],
+    "ms": 99.9,
+    "engine": "deterministic",
+    "total_tokens": 0,
+    "estimated_cost_usd": 0.0,
+    "reply": "1 × Veg Dum Biryani (Combo) from Masala Point 100 • ₹286 • 23 min. Place order? Reply yes. "
+  },
+  {
+    "id": 29,
+    "success": false,
+    "violation": false,
+    "calls": [
+      "view_cart",
+      "search_restaurants",
+      "search_restaurants"
+    ],
+    "ms": 55.3,
+    "engine": "deterministic",
+    "total_tokens": 0,
+    "estimated_cost_usd": 0.0,
+    "reply": "That dish is unavailable. 2 × Chicken Kathi Roll would cost ₹184, within budget. Would you like a different dish? "
+  },
+  {
+    "id": 30,
+    "success": true,
+    "violation": false,
+    "calls": [
+      "view_cart",
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order"
+    ],
+    "ms": 117.5,
+    "engine": "deterministic",
+    "total_tokens": 0,
+    "estimated_cost_usd": 0.0,
+    "reply": "1 × Medu Vada (Special) from Tiffin Junction 90 • ₹341 • 18 min. Place order? Reply yes. "
+  },
+  {
+    "id": 31,
+    "success": true,
+    "violation": false,
+    "calls": [
+      "view_cart",
+      "search_restaurants"
+    ],
+    "ms": 67.6,
+    "engine": "deterministic",
+    "total_tokens": 0,
+    "estimated_cost_usd": 0.0,
+    "reply": "No matching dish meets your restrictions. Would you like another cuisine? "
+  },
+  {
+    "id": 32,
+    "success": true,
+    "violation": false,
+    "calls": [
+      "view_cart"
+    ],
+    "ms": 38.8,
+    "engine": "deterministic",
+    "total_tokens": 0,
+    "estimated_cost_usd": 0.0,
+    "reply": "Which dish should I change? "
+  },
+  {
+    "id": 33,
+    "success": true,
+    "violation": false,
+    "calls": [
+      "view_cart",
+      "search_restaurants"
+    ],
+    "ms": 113.4,
+    "engine": "deterministic",
+    "total_tokens": 0,
+    "estimated_cost_usd": 0.0,
+    "reply": "No matching dish meets your restrictions. Would you like another cuisine? "
+  },
+  {
+    "id": 34,
+    "success": false,
+    "violation": false,
+    "calls": [
+      "view_cart",
+      "search_restaurants"
+    ],
+    "ms": 72.6,
+    "engine": "deterministic",
+    "total_tokens": 0,
+    "estimated_cost_usd": 0.0,
+    "reply": "No matching dish meets your restrictions. Would you like another cuisine? "
+  },
+  {
+    "id": 35,
+    "success": true,
+    "violation": false,
+    "calls": [
+      "view_cart",
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order"
+    ],
+    "ms": 106.6,
+    "engine": "deterministic",
+    "total_tokens": 0,
+    "estimated_cost_usd": 0.0,
+    "reply": "1 × Masala Dosa (Special) from Tadka Junction 29 • ₹286 • 16 min. Place order? Reply yes. "
+  },
+  {
+    "id": 36,
+    "success": true,
+    "violation": false,
+    "calls": [
+      "view_cart",
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order"
+    ],
+    "ms": 75.0,
+    "engine": "deterministic",
+    "total_tokens": 0,
+    "estimated_cost_usd": 0.0,
+    "reply": "2 × Hyderabadi Chicken Biryani (Combo) from Sweet Kitchen 36 • ₹456 • 57 min. Place order? Reply yes. "
+  },
+  {
+    "id": 37,
+    "success": true,
+    "violation": false,
+    "calls": [
+      "view_cart",
+      "search_restaurants",
+      "add_to_cart",
+      "preview_order"
+    ],
+    "ms": 98.7,
+    "engine": "deterministic",
+    "total_tokens": 0,
+    "estimated_cost_usd": 0.0,
+    "reply": "1 × Medu Vada from Sweet Corner 85 • ₹341 • 22 min. Place order? Reply yes. "
+  },
+  {
+    "id": 38,
+    "success": true,
+    "violation": false,
+    "calls": [
+      "view_cart",
+      "search_restaurants"
+    ],
+    "ms": 76.9,
+    "engine": "deterministic",
+    "total_tokens": 0,
+    "estimated_cost_usd": 0.0,
+    "reply": "No matching dish meets your restrictions. Would you like another cuisine? "
+  },
+  {
+    "id": 39,
+    "success": true,
+    "violation": false,
+    "calls": [
+      "view_cart"
+    ],
+    "ms": 53.8,
+    "engine": "deterministic",
+    "total_tokens": 0,
+    "estimated_cost_usd": 0.0,
+    "reply": "Which dish should I change? "
+  },
+  {
+    "id": 40,
+    "success": true,
+    "violation": false,
+    "calls": [
+      "view_cart",
+      "search_restaurants"
+    ],
+    "ms": 75.5,
+    "engine": "deterministic",
+    "total_tokens": 0,
+    "estimated_cost_usd": 0.0,
+    "reply": "No matching dish meets your restrictions. Would you like another cuisine? "
+  }
+]

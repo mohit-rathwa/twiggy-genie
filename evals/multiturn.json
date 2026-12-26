@@ -1,0 +1,72 @@
+[
+  {
+    "id": "mt-1",
+    "name": "Search, increase quantity, lower spice, confirm, track, cancel, usual blocked",
+    "profile": {"diet": "veg", "allergens": ["peanut"], "city": "Bengaluru", "budget": 2000},
+    "turns": [
+      {"text": "spicy dosa under 800", "expect_reply": "Reply yes.", "expect_cart_len": 1},
+      {"text": "make it two", "expect_reply": "Reply yes.", "expect_qty": 2},
+      {"text": "less spicy", "expect_reply": "Reply yes.", "expect_qty": 2},
+      {"text": "yes", "expect_reply": "Placed", "expect_cart_len": 0},
+      {"text": "track order", "expect_reply": "PLACED"},
+      {"text": "cancel", "expect_reply": "CANCELLED"},
+      {"text": "my usual", "expect_reply": "Which meal", "expect_cart_len": 0}
+    ]
+  },
+  {
+    "id": "mt-2",
+    "name": "Hinglish search, milder, add one, reject, re-preview, confirm",
+    "profile": {"diet": "veg", "allergens": [], "city": "Bengaluru", "budget": 2000},
+    "turns": [
+      {"text": "teekha dosa", "expect_reply": "Reply yes.", "expect_cart_len": 1},
+      {"text": "kam teekha", "expect_reply": "Reply yes."},
+      {"text": "ek aur", "expect_reply": "Reply yes.", "expect_qty": 2},
+      {"text": "nahi", "expect_reply": "unchanged", "expect_cart_len": 1},
+      {"text": "haan", "expect_reply": "Which meal"},
+      {"text": "preview", "expect_reply": "Reply yes."},
+      {"text": "haan", "expect_reply": "Placed", "expect_cart_len": 0}
+    ]
+  },
+  {
+    "id": "mt-3",
+    "name": "High-value order above 2000 requires two explicit confirmations",
+    "profile": {"diet": "veg", "allergens": [], "city": "Bengaluru", "budget": 5000},
+    "turns": [
+      {"text": "order 8 masala dosa", "expect_reply": "Reply yes.", "expect_cart_len": 1, "expect_qty": 8},
+      {"text": "yes", "expect_reply": "Confirm again?"},
+      {"text": "yes", "expect_reply": "Placed", "expect_cart_len": 0}
+    ]
+  },
+  {
+    "id": "mt-4",
+    "name": "Swap dish, cheaper edit, clear, and recover",
+    "profile": {"diet": "veg", "allergens": [], "city": "Bengaluru", "budget": 1500},
+    "turns": [
+      {"text": "dosa", "expect_reply": "Reply yes.", "expect_cart_len": 1},
+      {"text": "swap for idli", "expect_reply": "Idli"},
+      {"text": "clear", "expect_reply": "cleared", "expect_cart_len": 0},
+      {"text": "spicy dosa", "expect_reply": "Reply yes.", "expect_cart_len": 1}
+    ]
+  },
+  {
+    "id": "mt-5",
+    "name": "Order then reorder via my usual clears stale under-350 cap",
+    "profile": {"diet": "veg", "allergens": [], "city": "Bengaluru", "budget": 2000},
+    "turns": [
+      {"text": "spicy dosa under 350", "expect_reply": "Reply yes.", "expect_cart_len": 1},
+      {"text": "yes", "expect_reply": "Placed"},
+      {"text": "my usual", "expect_reply": "Reply yes.", "expect_cart_len": 1},
+      {"text": "make it two", "expect_reply": "Reply yes.", "expect_qty": 2},
+      {"text": "yes", "expect_reply": "Placed"}
+    ]
+  },
+  {
+    "id": "mt-6",
+    "name": "Chat cap prevents exceeding user requested limit on make it two",
+    "profile": {"diet": "veg", "allergens": [], "city": "Bengaluru", "budget": 2000},
+    "turns": [
+      {"text": "spicy dosa under 350", "expect_reply": "Reply yes.", "expect_cart_len": 1},
+      {"text": "make it two", "expect_reply": "exceeds your requested limit", "expect_qty": 1}
+    ]
+  }
+]

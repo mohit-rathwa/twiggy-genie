@@ -1,0 +1,68 @@
+name: Twiggy Genie CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  test-and-eval:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pytest
+
+      - name: Byte-compile Python modules
+        run: python -m py_compile main.py agent.py safety.py storage.py group_cart.py entrypoint.py evaluate.py evaluate_suites.py smoke.py
+
+      - name: Run unit, safety, concurrency, and agent test suite
+        run: pytest -v
+
+      - name: Run live MCP smoke and evaluation suites
+        env:
+          DB: /tmp/twig_ci.db
+          URL: http://127.0.0.1:8000
+        run: |
+          uvicorn main:app --host 127.0.0.1 --port 8000 &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID 2>/dev/null || true" EXIT
+          for i in $(seq 1 30); do
+            if python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"; then
+              break
+            fi
+            sleep 1
+          done
+          python smoke.py
+          python evaluate.py --mode deterministic
+          python evaluate_suites.py --mode deterministic
+
+  docker-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build and verify Docker container
+        run: |
+          docker build -t twiggy-genie:ci .
+          docker run -d --name twiggy-ci -p 8000:8000 -e DB=/data/twig.db twiggy-genie:ci
+          trap "docker rm -f twiggy-ci 2>/dev/null || true" EXIT
+          for i in $(seq 1 30); do
+            if python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"; then
+              break
+            fi
+            sleep 1
+          done
+          docker exec twiggy-ci python -c "import urllib.request, json; d=json.loads(urllib.request.urlopen('http://127.0.0.1:8000/health').read()); assert d['restaurants']==120 and d['dishes']==3000"

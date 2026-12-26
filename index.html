@@ -1,0 +1,1488 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Twiggy Genie — Smart Food Concierge</title>
+    <style>
+      :root {
+        --bg: #faf7ef;
+        --surface: #ffffff;
+        --surface-alt: #f4f1e6;
+        --ink: #173d35;
+        --muted: #5a6760;
+        --line: #e1dccd;
+        --accent: #c5481a;
+        --accent-hover: #a73a13;
+        --forest: #163b32;
+        --forest-soft: #215145;
+        --cream: #fff8df;
+        --gold: #ffcd88;
+        --veg: #1b7a43;
+        --jain: #9a6700;
+        --egg: #a3570a;
+        --nonveg: #b42318;
+        --radius: 20px;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font: 15px/1.5 system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      }
+      .shell {
+        max-width: 1260px;
+        margin: 0 auto;
+        padding: 18px 20px 64px;
+      }
+      button, input, select {
+        font: inherit;
+        color: inherit;
+        border: 1px solid #d5d1c3;
+        border-radius: 12px;
+        background: #fff;
+        padding: 9px 13px;
+        min-height: 40px;
+      }
+      button {
+        cursor: pointer;
+        font-weight: 600;
+        transition: border-color 0.15s, background 0.15s, transform 0.08s;
+      }
+      button:hover:not(:disabled) { border-color: var(--accent); }
+      button:active:not(:disabled) { transform: scale(0.99); }
+      button:disabled { opacity: 0.55; cursor: not-allowed; }
+      button:focus-visible, input:focus-visible, select:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .primary {
+        background: var(--accent);
+        color: #fff;
+        border-color: var(--accent);
+      }
+      .primary:hover:not(:disabled) {
+        background: var(--accent-hover);
+        border-color: var(--accent-hover);
+      }
+      .ghost {
+        background: var(--surface-alt);
+        border-color: transparent;
+      }
+      .chip-btn {
+        border-radius: 999px;
+        padding: 6px 13px;
+        min-height: 34px;
+        font-size: 13px;
+        background: var(--surface-alt);
+      }
+      .chip-btn.active {
+        background: var(--ink);
+        color: #fff;
+        border-color: var(--ink);
+      }
+      header.topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding-bottom: 16px;
+        border-bottom: 1px solid var(--line);
+      }
+      .brand-wrap {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .brand {
+        font: 700 26px/1.1 Georgia, serif;
+        letter-spacing: -0.6px;
+      }
+      .brand b { color: var(--accent); }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font: 600 11px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+        letter-spacing: 0.4px;
+        background: var(--surface-alt);
+        color: var(--ink);
+        border: 1px solid var(--line);
+      }
+      .topbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.55fr) minmax(320px, 0.95fr);
+        gap: 24px;
+        margin-top: 22px;
+        align-items: start;
+      }
+      .stack { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 20px;
+        box-shadow: 0 2px 10px rgba(23, 61, 53, 0.04);
+      }
+      .sidebar-card {
+        background: var(--forest);
+        color: var(--cream);
+        border-radius: var(--radius);
+        padding: 20px;
+        position: sticky;
+        top: 16px;
+      }
+      .sidebar-card button { color: var(--ink); }
+      .sidebar-card .dark-btn {
+        background: var(--forest-soft);
+        color: var(--cream);
+        border-color: #356c5e;
+      }
+      .sidebar-card .dark-btn:hover:not(:disabled) {
+        border-color: var(--gold);
+      }
+      .eyebrow {
+        font: 700 11px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+        letter-spacing: 1.1px;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .sidebar-card .eyebrow { color: #b5d1c6; }
+      h1 {
+        margin: 8px 0 14px;
+        font: 400 clamp(28px, 3.6vw, 44px)/1.08 Georgia, serif;
+        letter-spacing: -1px;
+      }
+      .chips-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      #log {
+        max-height: 330px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 4px 2px;
+        margin: 12px 0;
+      }
+      .msg {
+        max-width: 90%;
+        padding: 11px 14px;
+        border-radius: 16px;
+        background: var(--surface-alt);
+        white-space: pre-line;
+        word-break: break-word;
+      }
+      .msg.me {
+        align-self: flex-end;
+        background: #fbeee8;
+        color: #8c2e0f;
+        border: 1px solid #f2d2c4;
+      }
+      .msg.err {
+        background: #fef2f2;
+        color: #991b1b;
+        border: 1px solid #fecaca;
+      }
+      .trace-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        min-height: 24px;
+        margin-bottom: 10px;
+        font: 12px ui-monospace, SFMono-Regular, Menlo, monospace;
+        color: var(--muted);
+      }
+      .trace-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+      .trace-tag {
+        background: #eef3f0;
+        border: 1px solid #d7e2dc;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 11px;
+      }
+      .chat-form {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .chat-form input { flex: 1; min-width: 0; }
+      .confirm-banner {
+        background: #fff9ec;
+        border: 1px solid #f1d494;
+        border-radius: 16px;
+        padding: 14px;
+        margin: 10px 0;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .confirm-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+      .recs-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+        gap: 10px;
+        margin-top: 12px;
+      }
+      .rec-card {
+        background: var(--surface-alt);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .filter-bar {
+        display: grid;
+        grid-template-columns: 1.3fr 1fr 0.9fr auto auto;
+        gap: 8px;
+        margin: 12px 0 16px;
+      }
+      .restaurants-list { display: flex; flex-direction: column; gap: 14px; }
+      .rest-card {
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 14px;
+        background: #fcfbf7;
+      }
+      .rest-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 10px;
+      }
+      .rest-title { font: 700 17px/1.2 Georgia, serif; }
+      .dishes-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 10px;
+      }
+      .dish-card {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .dish-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 8px;
+      }
+      .dish-name { font-weight: 700; font-size: 14px; }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px 7px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+      }
+      .badge.veg { background: #e6f5ec; color: var(--veg); }
+      .badge.jain { background: #fef5df; color: var(--jain); }
+      .badge.egg { background: #feefe2; color: var(--egg); }
+      .badge.nonveg { background: #fdeaea; color: var(--nonveg); }
+      .badge.warn { background: #fef3c7; color: #92400e; }
+      .meta-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .allergen-row { display: flex; flex-wrap: wrap; gap: 4px; }
+      .allergen-chip {
+        font-size: 11px;
+        padding: 1px 6px;
+        border-radius: 6px;
+        background: #f3eee2;
+        color: #5b4d36;
+      }
+      .dish-foot {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 6px;
+        margin-top: 4px;
+      }
+      .price-tag { font: 700 16px Georgia, serif; }
+      .cart-items { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
+      .cart-row {
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 14px;
+        padding: 10px 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+      }
+      .qty-ctrl { display: flex; align-items: center; gap: 6px; }
+      .qty-ctrl button {
+        width: 30px;
+        min-height: 30px;
+        padding: 0;
+        border-radius: 8px;
+      }
+      .total-line {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin: 10px 0 6px;
+      }
+      .total-num { font: 400 32px/1 Georgia, serif; color: #fff; }
+      .budget-bar {
+        height: 8px;
+        background: rgba(255, 255, 255, 0.16);
+        border-radius: 999px;
+        overflow: hidden;
+        margin-bottom: 12px;
+      }
+      .budget-fill {
+        height: 100%;
+        background: var(--gold);
+        transition: width 0.25s ease;
+      }
+      .budget-fill.near { background: #fb923c; }
+      .timeline {
+        margin-top: 14px;
+        padding-top: 14px;
+        border-top: 1px solid rgba(255, 255, 255, 0.16);
+      }
+      .steps {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin: 10px 0;
+      }
+      .step {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        opacity: 0.52;
+      }
+      .step.done { opacity: 1; color: var(--gold); font-weight: 600; }
+      .step.cancelled { opacity: 1; color: #fca5a5; font-weight: 700; }
+      .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: currentColor;
+        flex-shrink: 0;
+      }
+      .side-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+      .empty-box {
+        padding: 18px;
+        text-align: center;
+        border: 1px dashed var(--line);
+        border-radius: 14px;
+        color: var(--muted);
+      }
+      .sidebar-card .empty-box {
+        border-color: rgba(255, 255, 255, 0.25);
+        color: #cfe3dc;
+      }
+      dialog {
+        width: min(490px, 94vw);
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        padding: 24px;
+        background: #fff;
+        color: var(--ink);
+      }
+      dialog::backdrop { background: rgba(18, 43, 36, 0.62); }
+      .field-grid { display: grid; gap: 10px; margin: 12px 0; }
+      .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .field-grid label {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .dialog-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+      }
+      .err-text { color: #b42318; font-size: 13px; min-height: 18px; }
+      .ok-text { color: #166534; font-size: 13px; }
+      .mobile-cart-bar {
+        display: none;
+        position: fixed;
+        bottom: 12px;
+        left: 14px;
+        right: 14px;
+        z-index: 30;
+        background: var(--forest);
+        color: var(--cream);
+        border-radius: 16px;
+        padding: 10px 14px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+        justify-content: space-between;
+        align-items: center;
+      }
+      @media (max-width: 960px) {
+        .layout { grid-template-columns: 1fr; }
+        .sidebar-card { position: static; }
+        .filter-bar { grid-template-columns: 1fr 1fr; }
+      }
+      @media (max-width: 600px) {
+        .shell { padding: 12px 12px 84px; }
+        .card, .sidebar-card { padding: 15px; border-radius: 16px; }
+        .filter-bar, .field-row { grid-template-columns: 1fr; }
+        .mobile-cart-bar.visible { display: flex; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <div class="brand-wrap">
+          <span class="brand">✳ Twiggy <b>Genie</b></span>
+          <span class="pill" id="engineBadge" title="Active planner engine">Rule Engine</span>
+          <span class="pill" id="mealSlotBadge">Meals</span>
+        </div>
+        <div class="topbar-actions">
+          <button id="voiceToggle" class="chip-btn" type="button" aria-label="Toggle voice input" title="Voice order (English / Hinglish)">🎙 Voice</button>
+          <button id="speakToggle" class="chip-btn" type="button" aria-label="Toggle spoken replies" title="Speak replies aloud">🔊 Mute</button>
+          <button id="groupBtn" class="chip-btn" type="button">👥 Group Cart</button>
+          <button id="who" type="button">Set preferences ▾</button>
+        </div>
+      </header>
+
+      <main class="layout">
+        <div class="stack">
+          <section class="card" aria-label="Food assistant conversation">
+            <div class="eyebrow">01 / FOOD ASSISTANT</div>
+            <h1>What sounds good today?</h1>
+
+            <div class="chips-row" id="quickChips">
+              <button class="chip-btn" type="button" data-q="Spicy under ₹500">Spicy under ₹500</button>
+              <button class="chip-btn" type="button" data-q="teekha dosa">Teekha dosa</button>
+              <button class="chip-btn" type="button" data-q="My usual">My usual</button>
+              <button class="chip-btn" type="button" data-q="Track order">Track order</button>
+              <button class="chip-btn" type="button" data-q="Surprise me">Surprise me</button>
+              <button id="resetChatBtn" class="chip-btn" type="button">↺ Reset chat</button>
+            </div>
+
+            <div id="log" aria-live="polite" aria-label="Conversation history"></div>
+            <div id="inlineConfirm"></div>
+
+            <div class="trace-bar">
+              <div class="trace-tags" id="trace" aria-label="MCP tool trace"></div>
+              <span id="telemetryInfo"></span>
+            </div>
+
+            <form id="talk" class="chat-form">
+              <input
+                id="msg"
+                required
+                maxlength="500"
+                placeholder='Try "spicy dosa under 350", "make it two", or "kam teekha"'
+                aria-label="Message to Twiggy Genie"
+              />
+              <button class="primary" id="send" type="submit">Send ↗</button>
+            </form>
+          </section>
+
+          <section class="card" aria-label="Recommended dishes">
+            <div class="rest-head">
+              <div>
+                <div class="eyebrow">02 / FOR YOU RIGHT NOW</div>
+                <strong id="recHeading">Time-of-day & preference picks</strong>
+              </div>
+              <button id="refreshRecsBtn" class="ghost" type="button">↻ Refresh picks</button>
+            </div>
+            <div id="recsGrid" class="recs-grid"></div>
+          </section>
+
+          <section class="card" aria-label="Restaurants and dishes catalog">
+            <div class="rest-head">
+              <div>
+                <div class="eyebrow">03 / EXPLORE LOCAL RESTAURANTS</div>
+                <strong id="catalogMeta">Safe dishes matching your city & profile</strong>
+              </div>
+              <button id="reloadCatalogBtn" class="ghost" type="button">↻ Reload</button>
+            </div>
+
+            <div class="filter-bar">
+              <input id="qInput" type="search" placeholder="Search dish or restaurant..." aria-label="Search dish or restaurant" />
+              <select id="cuisineSelect" aria-label="Filter by cuisine">
+                <option value="">All cuisines</option>
+              </select>
+              <select id="spiceSelect" aria-label="Filter by spice level">
+                <option value="all">Any spice (0–5)</option>
+                <option value="mild">Mild (0–2)</option>
+                <option value="medium">Medium (2–3)</option>
+                <option value="hot">Spicy (4–5)</option>
+              </select>
+              <button id="vegToggle" class="chip-btn" type="button" aria-pressed="false">Veg only</button>
+              <button id="searchBtn" class="primary" type="button">Filter</button>
+            </div>
+
+            <div id="catalogContainer" class="restaurants-list"></div>
+          </section>
+        </div>
+
+        <aside class="sidebar-card" id="cartPanel" aria-label="Live cart and order timeline">
+          <div class="eyebrow">04 / LIVE CART & ORDER</div>
+          <div id="cartItems" class="cart-items"></div>
+
+          <div class="total-line">
+            <span>Subtotal</span>
+            <span class="total-num" id="total">₹0</span>
+          </div>
+          <div class="budget-bar" aria-label="Budget usage">
+            <div class="budget-fill" id="budgetFill" style="width: 0%"></div>
+          </div>
+          <div class="meta-row" style="color: #cfe3dc; margin-bottom: 12px;">
+            <span id="budgetNote">Budget: ₹500</span>
+            <span id="highValueNote"></span>
+          </div>
+
+          <div class="side-actions">
+            <button id="previewBtn" class="primary" type="button">Preview Order</button>
+            <button id="clearBtn" class="dark-btn" type="button">Clear</button>
+            <button id="lessSpicyBtn" class="dark-btn" type="button">Less spicy</button>
+          </div>
+
+          <div id="sidebarConfirm"></div>
+
+          <div class="timeline" id="timelineSection">
+            <div class="eyebrow">DELIVERY TRACKER</div>
+            <p id="statusline" style="margin: 6px 0; color: var(--gold); font-weight: 700;">No active order</p>
+            <div class="steps" id="orderSteps"></div>
+            <div class="side-actions">
+              <button id="cancelOrderBtn" class="dark-btn" type="button" style="display:none;">Cancel Order</button>
+              <button id="trackBtn" class="dark-btn" type="button">↻ Refresh Status</button>
+            </div>
+          </div>
+
+          <div class="timeline" id="recentOrdersSection" style="display:none;">
+            <div class="eyebrow">RECENT ORDERS</div>
+            <div id="recentOrdersList" class="steps"></div>
+          </div>
+        </aside>
+      </main>
+    </div>
+
+    <div class="mobile-cart-bar" id="mobileCartBar">
+      <span id="mobileCartSummary">0 items • ₹0</span>
+      <button class="primary" type="button" onclick="document.getElementById('cartPanel').scrollIntoView({behavior:'smooth'})">View Cart ↑</button>
+    </div>
+
+    <dialog id="account" aria-labelledby="accountTitle">
+      <div class="dialog-head">
+        <strong id="accountTitle" style="font:700 22px Georgia, serif;">Set your table</strong>
+        <button type="button" id="closeAccountBtn" class="ghost" aria-label="Close modal">✕</button>
+      </div>
+      <p style="margin: 6px 0 12px; color: var(--muted);">Start an instant demo or sign in to preserve preferences and orders.</p>
+      <div class="field-grid">
+        <div class="field-row">
+          <label>City
+            <select id="city">
+              <option>Bengaluru</option>
+              <option>Mumbai</option>
+              <option>Delhi</option>
+              <option>Chennai</option>
+              <option>Pune</option>
+              <option>Hyderabad</option>
+            </select>
+          </label>
+          <label>Diet
+            <select id="diet">
+              <option>veg</option>
+              <option>jain</option>
+              <option>eggetarian</option>
+              <option>nonveg</option>
+            </select>
+          </label>
+        </div>
+        <label>Address
+          <input id="addr" placeholder="Address (city centre by default)" />
+        </label>
+        <div class="field-row">
+          <label>Allergens (comma-separated)
+            <input id="avoid" placeholder="e.g. peanut, dairy" />
+          </label>
+          <label>Budget (₹)
+            <input id="budget" type="number" min="50" value="500" />
+          </label>
+        </div>
+        <button id="demoStartBtn" type="button" class="primary">Start fresh demo →</button>
+      </div>
+      <hr style="border:0; border-top:1px solid var(--line); margin:14px 0;" />
+      <div class="field-grid">
+        <strong style="font-size: 14px;">Or use an account</strong>
+        <div class="field-row">
+          <input id="user" placeholder="Username (3+ chars)" aria-label="Username" />
+          <input id="pw" type="password" placeholder="Password (10+ chars)" aria-label="Password" />
+        </div>
+        <div class="field-row">
+          <button id="signupBtn" type="button">Sign up</button>
+          <button id="loginBtn" type="button">Log in</button>
+        </div>
+        <p id="err" class="err-text" role="alert"></p>
+      </div>
+    </dialog>
+
+    <dialog id="groupDialog" aria-labelledby="groupTitle">
+      <div class="dialog-head">
+        <strong id="groupTitle" style="font:700 22px Georgia, serif;">Shared Group Cart</strong>
+        <button type="button" id="closeGroupBtn" class="ghost" aria-label="Close group cart">✕</button>
+      </div>
+      <p style="margin:6px 0 12px; color: var(--muted);">Every participant's diet & allergen rules are enforced automatically on the whole group basket.</p>
+
+      <div class="field-grid">
+        <div class="field-row">
+          <input id="groupLabelInput" placeholder="Your display name (optional)" aria-label="Display name" />
+          <button id="createGroupBtn" type="button" class="primary">+ Create Group Cart</button>
+        </div>
+        <div class="field-row">
+          <input id="joinCodeInput" placeholder="Enter 8-char code" aria-label="Group code" />
+          <button id="joinGroupBtn" type="button">Join Group</button>
+        </div>
+      </div>
+
+      <div id="groupStatusMsg" class="err-text"></div>
+      <div id="groupBody"></div>
+    </dialog>
+
+    <script>
+      const ORDER_STAGES = ["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED"];
+      let token = sessionStorage.token || "";
+      let activeProfile = null;
+      let currentCart = { items: [], total: 0, requires_second_confirmation: false };
+      let currentPending = null;
+      let currentOrder = null;
+      let activeGroupCode = sessionStorage.groupCode || "";
+      let speakEnabled = false;
+      let busyChat = false;
+      let lastFailedPrompt = "";
+      let sseController = null;
+      let vegFilter = false;
+
+      const $ = (id) => document.getElementById(id);
+
+      function el(tag, attrs = {}, text = "") {
+        const node = document.createElement(tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          if (k === "class") node.className = v;
+          else if (k === "disabled") node.disabled = Boolean(v);
+          else node.setAttribute(k, v);
+        }
+        if (text) node.textContent = text;
+        return node;
+      }
+
+      async function api(path, data, method = null) {
+        const reqMethod = method || (data !== undefined ? "POST" : "GET");
+        const headers = { "Content-Type": "application/json" };
+        if (token) headers.Authorization = "Bearer " + token;
+        const res = await fetch("/api/" + path, {
+          method: reqMethod,
+          headers,
+          body: data !== undefined ? JSON.stringify(data) : undefined,
+        });
+        if (!res.ok) {
+          let detail = "Request failed (" + res.status + ")";
+          try {
+            const payload = await res.json();
+            if (typeof payload.detail === "string") detail = payload.detail;
+            else if (typeof payload.error === "string") detail = payload.error;
+          } catch {}
+          throw new Error(detail);
+        }
+        return res;
+      }
+
+      function spiceText(level) {
+        return level === 0 ? "Mildest (0/5)" : "🌶".repeat(level) + " (" + level + "/5)";
+      }
+
+      function speakText(text) {
+        if (!speakEnabled || !("speechSynthesis" in window) || !text) return;
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text.replace(/•/g, ", ").replace(/₹/g, "rupees "));
+          utter.lang = "en-IN";
+          window.speechSynthesis.speak(utter);
+        } catch {}
+      }
+
+      async function loadMeta() {
+        try {
+          const meta = await (await api("meta", undefined, "GET")).json();
+          $("engineBadge").textContent = meta.gemini_configured ? "Gemini SDK" : "Rule Engine";
+          const slotLabel = (meta.meal_slot || "meals").replace("_", " ");
+          $("mealSlotBadge").textContent = slotLabel.charAt(0).toUpperCase() + slotLabel.slice(1);
+          const sel = $("cuisineSelect");
+          const currentVal = sel.value;
+          sel.innerHTML = "";
+          sel.append(el("option", { value: "" }, "All cuisines (" + meta.open_restaurants + " open)"));
+          for (const c of meta.cuisines || []) {
+            sel.append(el("option", { value: c }, c));
+          }
+          sel.value = currentVal;
+        } catch {}
+      }
+
+      async function startAuth(path) {
+        $("err").textContent = "";
+        try {
+          const body = {
+            city: $("city").value,
+            diet: $("diet").value,
+            address: $("addr").value || "City centre",
+            budget: Number($("budget").value) || 500,
+            allergens: $("avoid").value.split(",").map((s) => s.trim()).filter(Boolean),
+            username: $("user").value.trim(),
+            password: $("pw").value,
+          };
+          const resp = await (await api(path, body, "POST")).json();
+          token = resp.token;
+          sessionStorage.token = token;
+          $("account").close();
+          await bootAuthenticated();
+        } catch (err) {
+          $("err").textContent = err.message;
+        }
+      }
+
+      function renderBubble(text, cls = "") {
+        const p = el("div", { class: ("msg " + cls).trim() }, text);
+        $("log").append(p);
+        $("log").scrollTop = $("log").scrollHeight;
+        return p;
+      }
+
+      function renderTrace(tools, meta) {
+        const traceEl = $("trace");
+        traceEl.innerHTML = "";
+        for (const t of tools || []) {
+          traceEl.append(el("span", { class: "trace-tag" }, t));
+        }
+        if (meta) {
+          $("engineBadge").textContent = meta.engine === "gemini" ? "Gemini (" + meta.model + ")" : "Rule Engine";
+          const cost = meta.estimated_cost_usd ? "$" + Number(meta.estimated_cost_usd).toFixed(5) : "$0.00";
+          $("telemetryInfo").textContent = meta.total_tokens
+            ? meta.total_tokens + " tok · " + cost
+            : "0 model cost";
+        }
+      }
+
+      function renderConfirmCards() {
+        $("inlineConfirm").innerHTML = "";
+        $("sidebarConfirm").innerHTML = "";
+        if (!currentPending || !currentPending.items || !currentPending.items.length) return;
+
+        const buildBanner = (inSidebar) => {
+          const box = el("div", {
+            class: "confirm-banner",
+            style: inSidebar ? "color:#173d35; margin-top:12px;" : "",
+          });
+          const titleText = currentPending.again
+            ? "⚠ Second confirmation required (> ₹2,000)"
+            : currentPending.total > 2000
+              ? "High-value preview (> ₹2,000)"
+              : "Order preview ready for confirmation";
+          box.append(el("strong", {}, titleText));
+          const summary = currentPending.items.map((i) => i.quantity + " × " + i.name).join(", ");
+          box.append(el("span", { style: "font-size:13px;" }, summary + " • Total ₹" + currentPending.total));
+          const actions = el("div", { class: "confirm-actions" });
+          const yesBtn = el(
+            "button",
+            { class: "primary", type: "button" },
+            currentPending.again ? "Confirm High-Value Order" : "Confirm & Place Order"
+          );
+          yesBtn.onclick = () => confirmPendingOrder();
+          const noBtn = el("button", { class: "ghost", type: "button" }, "Cancel Preview");
+          noBtn.onclick = () => ask("no");
+          actions.append(yesBtn, noBtn);
+          box.append(actions);
+          return box;
+        };
+
+        $("inlineConfirm").append(buildBanner(false));
+        $("sidebarConfirm").append(buildBanner(true));
+      }
+
+      async function confirmPendingOrder() {
+        if (!currentPending) return;
+        if (currentPending.confirmation_id && !currentPending.from_chat) {
+          try {
+            const res = await (
+              await api("tools/place_order", {
+                confirmation_id: currentPending.confirmation_id,
+                confirm_high_value: Boolean(currentPending.again),
+              })
+            ).json();
+            if (res.requires_second_confirmation && res.error) {
+              currentPending.again = true;
+              renderBubble(res.error);
+              renderConfirmCards();
+              return;
+            }
+            if (res.error) {
+              renderBubble(res.error, "err");
+              currentPending = null;
+              renderConfirmCards();
+              return;
+            }
+            currentPending = null;
+            renderConfirmCards();
+            renderBubble("Placed • " + res.order_id);
+            await refreshCart();
+            await loadHistory();
+            watchEvents();
+            return;
+          } catch (err) {
+            renderBubble(err.message, "err");
+            return;
+          }
+        }
+        await ask("yes");
+      }
+
+      async function triggerPreviewFromSidebar() {
+        try {
+          const res = await (await api("tools/preview_order", {})).json();
+          if (res.error) {
+            renderBubble(res.error, "err");
+            return;
+          }
+          currentPending = { ...res, again: false, from_chat: false };
+          renderConfirmCards();
+        } catch (err) {
+          renderBubble(err.message, "err");
+        }
+      }
+
+      async function refreshCart() {
+        const res = await (await api("tools/view_cart", {})).json();
+        currentCart = res;
+        const container = $("cartItems");
+        container.innerHTML = "";
+        const items = res.items || [];
+        if (!items.length) {
+          container.append(el("div", { class: "empty-box" }, "Your basket is empty. Add a dish or ask Twiggy Genie."));
+        } else {
+          for (const item of items) {
+            const row = el("div", { class: "cart-row" });
+            const info = el("div");
+            info.append(el("div", { style: "font-weight:700;font-size:14px;" }, item.name));
+            info.append(
+              el(
+                "div",
+                { style: "font-size:12px;color:#cfe3dc;" },
+                "₹" + item.price + " × " + item.quantity + " · " + item.eta_minutes + " min · " + spiceText(item.spice_level)
+              )
+            );
+            const ctrl = el("div", { class: "qty-ctrl" });
+            const minus = el("button", { type: "button", "aria-label": "Decrease quantity of " + item.name }, "−");
+            minus.onclick = () => setCartQty(item.id, item.quantity - 1);
+            const qtyLabel = el("span", { style: "min-width:18px;text-align:center;font-weight:700;" }, String(item.quantity));
+            const plus = el("button", { type: "button", "aria-label": "Increase quantity of " + item.name }, "+");
+            plus.onclick = () => setCartQty(item.id, item.quantity + 1);
+            ctrl.append(minus, qtyLabel, plus);
+            row.append(info, ctrl);
+            container.append(row);
+          }
+        }
+        $("total").textContent = "₹" + (res.total || 0);
+        const budget = activeProfile ? activeProfile.budget : 500;
+        const pct = Math.min(100, Math.round(((res.total || 0) / budget) * 100));
+        $("budgetFill").style.width = pct + "%";
+        $("budgetFill").className = "budget-fill" + (pct >= 85 ? " near" : "");
+        $("budgetNote").textContent = "Budget cap: ₹" + budget;
+        $("highValueNote").textContent = res.total > 2000 ? "⚠ 2-step confirmation (>₹2,000)" : "";
+
+        const totalQty = items.reduce((acc, i) => acc + i.quantity, 0);
+        $("mobileCartSummary").textContent = totalQty + " item" + (totalQty === 1 ? "" : "s") + " • ₹" + (res.total || 0);
+        $("mobileCartBar").classList.toggle("visible", totalQty > 0);
+        $("previewBtn").disabled = !items.length;
+        $("clearBtn").disabled = !items.length;
+        $("lessSpicyBtn").disabled = items.length !== 1;
+      }
+
+      async function setCartQty(dishId, quantity, mode = "set") {
+        try {
+          const res = await (
+            await api("tools/add_to_cart", { dish_id: dishId, quantity, mode })
+          ).json();
+          if (res.error) {
+            renderBubble(res.error, "err");
+            return;
+          }
+          currentPending = null;
+          renderConfirmCards();
+          await refreshCart();
+        } catch (err) {
+          renderBubble(err.message, "err");
+        }
+      }
+
+      function renderTimeline(order) {
+        currentOrder = order && !order.error ? order : null;
+        const stepsEl = $("orderSteps");
+        stepsEl.innerHTML = "";
+        if (!currentOrder || !currentOrder.status) {
+          $("statusline").textContent = "No active order";
+          $("cancelOrderBtn").style.display = "none";
+          return;
+        }
+        $("statusline").textContent = currentOrder.status.replaceAll("_", " ") + " • " + (currentOrder.order_id || "");
+        if (currentOrder.status === "CANCELLED") {
+          stepsEl.append(el("div", { class: "step cancelled" }, "✕ Order cancelled"));
+          $("cancelOrderBtn").style.display = "none";
+          return;
+        }
+        const idx = ORDER_STAGES.indexOf(currentOrder.status);
+        ORDER_STAGES.forEach((stage, i) => {
+          const row = el("div", { class: "step" + (i <= idx ? " done" : "") });
+          row.append(el("span", { class: "dot" }));
+          row.append(el("span", {}, stage.replaceAll("_", " ")));
+          stepsEl.append(row);
+        });
+        const cancellable = currentOrder.status === "PLACED" || currentOrder.status === "ACCEPTED";
+        $("cancelOrderBtn").style.display = cancellable ? "inline-flex" : "none";
+      }
+
+      async function refreshOrderStatus() {
+        try {
+          const res = await (await api("tools/track_order", {})).json();
+          renderTimeline(res);
+        } catch {}
+      }
+
+      async function readStream(res, onItem) {
+        let buf = "";
+        const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          const lines = (buf + value).split("\n");
+          buf = lines.pop();
+          for (const line of lines) {
+            if (!line.trim()) continue;
+            onItem(JSON.parse(line.replace(/^data:\s*/, "")));
+          }
+        }
+      }
+
+      function watchEvents() {
+        if (sseController) sseController.abort();
+        sseController = new AbortController();
+        fetch("/api/events", {
+          headers: { Authorization: "Bearer " + token },
+          signal: sseController.signal,
+        })
+          .then((res) => {
+            if (!res.ok) return;
+            return readStream(res, (order) => {
+              renderTimeline(order);
+              if (order.status) {
+                renderBubble("Delivery update • " + order.status.replaceAll("_", " "));
+              }
+            });
+          })
+          .catch(() => {});
+      }
+
+      async function ask(text) {
+        if (busyChat) return;
+        if (!token) return $("account").showModal();
+        const trimmed = text.trim();
+        if (!trimmed) return;
+        busyChat = true;
+        $("send").disabled = true;
+        $("msg").value = "";
+        lastFailedPrompt = trimmed;
+        renderBubble(trimmed, "me");
+        const replyEl = renderBubble("Thinking…");
+        const tools = [];
+        let lastMeta = null;
+        renderTrace([], null);
+
+        try {
+          const res = await api("chat", { text: trimmed });
+          replyEl.textContent = "";
+          await readStream(res, (ev) => {
+            if (ev.tool) {
+              tools.push(ev.tool);
+              renderTrace(tools, null);
+            } else if (ev.meta) {
+              lastMeta = ev.meta;
+              currentPending = ev.pending ? { ...ev.pending, from_chat: true } : null;
+              renderTrace(tools, lastMeta);
+            } else if (ev.word !== undefined) {
+              replyEl.textContent += ev.word;
+            }
+            $("log").scrollTop = $("log").scrollHeight;
+          });
+          renderConfirmCards();
+          speakText(replyEl.textContent);
+          await refreshCart();
+          await loadHistory();
+          if (replyEl.textContent.startsWith("Placed")) {
+            await refreshOrderStatus();
+            watchEvents();
+          }
+        } catch (err) {
+          replyEl.className = "msg err";
+          replyEl.textContent = err.message + " ";
+          const retry = el("button", { class: "chip-btn", type: "button" }, "↻ Retry");
+          retry.onclick = () => ask(lastFailedPrompt);
+          replyEl.append(retry);
+        } finally {
+          busyChat = false;
+          $("send").disabled = false;
+          $("msg").focus();
+        }
+      }
+
+      async function loadRecommendations() {
+        const grid = $("recsGrid");
+        grid.innerHTML = "";
+        grid.append(el("div", { class: "empty-box" }, "Loading personalized picks…"));
+        try {
+          const data = await (await api("recommendations?limit=6", undefined, "GET")).json();
+          grid.innerHTML = "";
+          const slot = (data.meal_slot || "meals").replace("_", " ");
+          $("recHeading").textContent = "Recommended for " + slot;
+          if (!data.items || !data.items.length) {
+            grid.append(el("div", { class: "empty-box" }, "No safe recommendations within ₹" + activeProfile.budget + "."));
+            return;
+          }
+          for (const d of data.items) {
+            const card = el("div", { class: "rec-card" });
+            const top = el("div", { class: "dish-top" });
+            top.append(el("div", { class: "dish-name" }, d.name));
+            const badgeCls = d.jain_friendly ? "jain" : d.veg_type;
+            top.append(el("span", { class: "badge " + badgeCls }, d.jain_friendly ? "JAIN" : d.veg_type));
+            card.append(top);
+            card.append(el("div", { class: "meta-row" }, d.restaurant_name + " · ★ " + d.rating + " · " + d.eta_minutes + " min"));
+            const foot = el("div", { class: "dish-foot" });
+            foot.append(el("span", { class: "price-tag" }, "₹" + d.price));
+            const addBtn = el("button", { class: "chip-btn", type: "button" }, "+ Add");
+            addBtn.onclick = () => setCartQty(d.id, 1, "add");
+            foot.append(addBtn);
+            card.append(foot);
+            grid.append(card);
+          }
+        } catch (err) {
+          grid.innerHTML = "";
+          const box = el("div", { class: "empty-box" }, "Failed to load picks: " + err.message + " ");
+          const retry = el("button", { class: "chip-btn", type: "button" }, "Retry");
+          retry.onclick = loadRecommendations;
+          box.append(retry);
+          grid.append(box);
+        }
+      }
+
+      async function loadCatalog() {
+        const container = $("catalogContainer");
+        container.innerHTML = "";
+        container.append(el("div", { class: "empty-box" }, "Loading local menu…"));
+        const spiceMode = $("spiceSelect").value;
+        const spiceRange =
+          spiceMode === "mild" ? { min_spice: 0, max_spice: 2 } :
+          spiceMode === "medium" ? { min_spice: 2, max_spice: 3 } :
+          spiceMode === "hot" ? { min_spice: 4, max_spice: 5 } :
+          { min_spice: 0, max_spice: 5 };
+
+        try {
+          const res = await (
+            await api("tools/search_restaurants", {
+              query: $("qInput").value.trim(),
+              cuisine: $("cuisineSelect").value,
+              veg: vegFilter,
+              ...spiceRange,
+            })
+          ).json();
+          container.innerHTML = "";
+          const rests = res.restaurants || [];
+          $("catalogMeta").textContent = rests.length + " matching open restaurants in " + activeProfile.city;
+          if (!rests.length) {
+            const box = el("div", { class: "empty-box" }, "No matching open dishes meet your filters and restrictions. ");
+            const reset = el("button", { class: "chip-btn", type: "button" }, "Reset filters");
+            reset.onclick = () => {
+              $("qInput").value = "";
+              $("cuisineSelect").value = "";
+              $("spiceSelect").value = "all";
+              vegFilter = false;
+              $("vegToggle").classList.remove("active");
+              $("vegToggle").setAttribute("aria-pressed", "false");
+              loadCatalog();
+            };
+            box.append(reset);
+            container.append(box);
+            return;
+          }
+          for (const r of rests.slice(0, 12)) {
+            const restCard = el("article", { class: "rest-card" });
+            const head = el("div", { class: "rest-head" });
+            head.append(el("div", { class: "rest-title" }, r.name));
+            head.append(el("span", { class: "pill" }, r.cuisine + " · ★ " + r.rating + " · Open"));
+            restCard.append(head);
+
+            const grid = el("div", { class: "dishes-grid" });
+            for (const d of r.dishes.slice(0, 6)) {
+              const card = el("div", { class: "dish-card" });
+              const top = el("div", { class: "dish-top" });
+              top.append(el("div", { class: "dish-name" }, d.name));
+              const bCls = d.jain_friendly ? "jain" : d.veg_type;
+              top.append(el("span", { class: "badge " + bCls }, d.jain_friendly ? "JAIN" : d.veg_type));
+              card.append(top);
+              card.append(el("div", { class: "meta-row" }, spiceText(d.spice_level) + " · " + d.eta_minutes + " min · ★ " + d.rating));
+              if (d.allergens && d.allergens.length) {
+                const aRow = el("div", { class: "allergen-row" });
+                for (const a of d.allergens) {
+                  aRow.append(el("span", { class: "allergen-chip" }, a));
+                }
+                card.append(aRow);
+              }
+              const foot = el("div", { class: "dish-foot" });
+              foot.append(el("span", { class: "price-tag" }, "₹" + d.price));
+              const btnWrap = el("div", { style: "display:flex;gap:6px;" });
+              if (activeGroupCode) {
+                const grpBtn = el("button", { class: "chip-btn", type: "button" }, "+ Group");
+                grpBtn.onclick = () => addDishToGroup(d.id);
+                btnWrap.append(grpBtn);
+              }
+              const addBtn = el("button", { class: "primary", type: "button", style: "padding:6px 12px;min-height:34px;" }, "+ Add");
+              addBtn.onclick = () => setCartQty(d.id, 1, "add");
+              btnWrap.append(addBtn);
+              foot.append(btnWrap);
+              card.append(foot);
+              grid.append(card);
+            }
+            restCard.append(grid);
+            container.append(restCard);
+          }
+        } catch (err) {
+          container.innerHTML = "";
+          const box = el("div", { class: "empty-box" }, "Could not load menu: " + err.message + " ");
+          const retry = el("button", { class: "chip-btn", type: "button" }, "Retry");
+          retry.onclick = loadCatalog;
+          box.append(retry);
+          container.append(box);
+        }
+      }
+
+      async function loadHistory() {
+        try {
+          const hist = await (await api("history", undefined, "GET")).json();
+          $("log").innerHTML = "";
+          if (!hist.messages || !hist.messages.length) {
+            renderBubble("Hi! Tell me what you're craving, your budget, or spice level. Hinglish like 'teekha dosa' or 'kam teekha' works too.");
+          } else {
+            for (const m of hist.messages) {
+              renderBubble(m.text, m.role === "user" ? "me" : "");
+            }
+          }
+          if (hist.pending && !currentPending) {
+            currentPending = { ...hist.pending, from_chat: true };
+          }
+          renderConfirmCards();
+          const recent = hist.recent_orders || [];
+          const list = $("recentOrdersList");
+          list.innerHTML = "";
+          $("recentOrdersSection").style.display = recent.length ? "block" : "none";
+          for (const ord of recent.slice(0, 3)) {
+            const row = el("div", { class: "step done", style: "justify-content:space-between;opacity:1;" });
+            const summary = (ord.items || []).map((i) => i.quantity + "× " + i.name).join(", ");
+            row.append(el("span", { style: "color:#fff8df;font-weight:500;" }, summary + " (₹" + ord.total + ")"));
+            if (ord.status !== "CANCELLED") {
+              const btn = el("button", { class: "chip-btn", type: "button" }, "Reorder");
+              btn.onclick = () => ask("reorder");
+              row.append(btn);
+            }
+            list.append(row);
+          }
+        } catch {}
+      }
+
+      async function renderGroupState(group) {
+        activeGroupCode = group.code;
+        sessionStorage.groupCode = group.code;
+        $("groupBtn").textContent = "👥 Group: " + group.code;
+        const body = $("groupBody");
+        body.innerHTML = "";
+
+        const shareUrl = location.origin + group.share_url;
+        const info = el("div", { class: "confirm-banner", style: "margin-top:12px;" });
+        info.append(el("strong", {}, "Group Code: " + group.code));
+        info.append(el("span", { style: "font-size:12px;word-break:break-all;" }, "Share link: " + shareUrl));
+        const copyBtn = el("button", { class: "chip-btn", type: "button" }, "Copy Invite Link");
+        copyBtn.onclick = () => navigator.clipboard?.writeText(shareUrl);
+        info.append(copyBtn);
+
+        const c = group.effective_constraints;
+        info.append(
+          el(
+            "div",
+            { style: "font-size:13px;" },
+            "Effective Group Rules (" + group.members.length + " members): " +
+            c.diet.toUpperCase() + " · Allergens: " + (c.allergens.length ? c.allergens.join(", ") : "none") +
+            " · Cap ₹" + c.budget
+          )
+        );
+        if (group.removed_conflicts && group.removed_conflicts.length) {
+          info.append(
+            el("div", { class: "badge warn" }, "Removed incompatible items: " + group.removed_conflicts.join(", "))
+          );
+        }
+        body.append(info);
+
+        if (group.items && group.items.length) {
+          for (const item of group.items) {
+            const row = el("div", { class: "rest-head", style: "padding:6px 0;border-bottom:1px solid var(--line);" });
+            row.append(el("span", {}, item.quantity + " × " + item.name + " (₹" + item.price * item.quantity + ")"));
+            const rm = el("button", { class: "chip-btn", type: "button" }, "−1");
+            rm.onclick = async () => {
+              const updated = await (
+                await api("group-cart/" + group.code + "/items", {
+                  dish_id: item.id,
+                  quantity: item.quantity - 1,
+                  mode: "set",
+                })
+              ).json();
+              renderGroupState(updated);
+            };
+            row.append(rm);
+            body.append(row);
+          }
+          const placeWrap = el("div", { class: "confirm-actions", style: "margin-top:10px;" });
+          const placeBtn = el("button", { class: "primary", type: "button" }, "Preview & Place Group Order (₹" + group.total + ")");
+          placeBtn.onclick = async () => {
+            try {
+              const prev = await (await api("group-cart/" + group.code + "/preview", {})).json();
+              let placed = await (
+                await api("group-cart/" + group.code + "/place", {
+                  confirmation_id: prev.confirmation_id,
+                  confirm_high_value: false,
+                })
+              ).json();
+              if (placed.requires_second_confirmation && confirm(placed.error)) {
+                placed = await (
+                  await api("group-cart/" + group.code + "/place", {
+                    confirmation_id: prev.confirmation_id,
+                    confirm_high_value: true,
+                  })
+                ).json();
+              }
+              if (placed.order_id) {
+                $("groupStatusMsg").className = "ok-text";
+                $("groupStatusMsg").textContent = "Group order placed: " + placed.order_id;
+                await refreshOrderStatus();
+                watchEvents();
+                renderGroupState(await (await api("group-cart/" + group.code, undefined, "GET")).json());
+              }
+            } catch (err) {
+              $("groupStatusMsg").className = "err-text";
+              $("groupStatusMsg").textContent = err.message;
+            }
+          };
+          placeWrap.append(placeBtn);
+          body.append(placeWrap);
+        } else {
+          body.append(el("div", { class: "empty-box", style: "margin-top:10px;" }, "Group cart empty. Close this dialog and click '+ Group' on any dish card."));
+        }
+        await loadCatalog();
+      }
+
+      async function addDishToGroup(dishId) {
+        if (!activeGroupCode) return $("groupDialog").showModal();
+        try {
+          const updated = await (
+            await api("group-cart/" + activeGroupCode + "/items", { dish_id: dishId, quantity: 1, mode: "add" })
+          ).json();
+          $("groupStatusMsg").className = "ok-text";
+          $("groupStatusMsg").textContent = "Added to group cart " + activeGroupCode;
+          renderBubble("Added item to shared group cart " + activeGroupCode + " (₹" + updated.total + ")");
+          $("groupDialog").showModal();
+          renderGroupState(updated);
+        } catch (err) {
+          renderBubble("Group cart blocked item: " + err.message, "err");
+        }
+      }
+
+      function setupVoice() {
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const voiceBtn = $("voiceToggle");
+        if (!SpeechRec) {
+          voiceBtn.disabled = true;
+          voiceBtn.title = "Speech recognition unavailable in this browser";
+        } else {
+          voiceBtn.onclick = () => {
+            const rec = new SpeechRec();
+            rec.lang = "en-IN";
+            rec.interimResults = false;
+            voiceBtn.textContent = "🎙 Listening…";
+            rec.onresult = (e) => {
+              const transcript = e.results[0][0].transcript;
+              $("msg").value = transcript;
+              ask(transcript);
+            };
+            rec.onend = () => { voiceBtn.textContent = "🎙 Voice"; };
+            rec.onerror = () => { voiceBtn.textContent = "🎙 Voice"; };
+            rec.start();
+          };
+        }
+        const speakBtn = $("speakToggle");
+        if (!("speechSynthesis" in window)) {
+          speakBtn.disabled = true;
+        } else {
+          speakBtn.onclick = () => {
+            speakEnabled = !speakEnabled;
+            speakBtn.classList.toggle("active", speakEnabled);
+            speakBtn.textContent = speakEnabled ? "🔊 Spoken On" : "🔊 Mute";
+          };
+        }
+      }
+
+      async function bootAuthenticated() {
+        activeProfile = await (await api("profile", undefined, "GET")).json();
+        const avoidTxt = activeProfile.allergens && activeProfile.allergens.length
+          ? " · no " + activeProfile.allergens.join("/")
+          : "";
+        $("who").textContent = activeProfile.city + " · " + activeProfile.diet + avoidTxt + " · ₹" + activeProfile.budget + " ▾";
+        await Promise.all([refreshCart(), loadRecommendations(), loadCatalog(), loadHistory(), refreshOrderStatus()]);
+        watchEvents();
+
+        const urlGroup = new URLSearchParams(location.search).get("group");
+        if (urlGroup) {
+          $("joinCodeInput").value = urlGroup;
+          $("groupDialog").showModal();
+        } else if (activeGroupCode) {
+          try {
+            const g = await (await api("group-cart/" + activeGroupCode, undefined, "GET")).json();
+            $("groupBtn").textContent = "👥 Group: " + g.code;
+          } catch {
+            activeGroupCode = "";
+            sessionStorage.removeItem("groupCode");
+          }
+        }
+      }
+
+      $("who").onclick = () => $("account").showModal();
+      $("closeAccountBtn").onclick = () => $("account").close();
+      $("demoStartBtn").onclick = () => startAuth("eval/token");
+      $("signupBtn").onclick = () => startAuth("signup");
+      $("loginBtn").onclick = () => startAuth("login");
+      $("talk").onsubmit = (e) => { e.preventDefault(); ask($("msg").value); };
+      $("quickChips").querySelectorAll("[data-q]").forEach((btn) => {
+        btn.onclick = () => ask(btn.getAttribute("data-q"));
+      });
+      $("resetChatBtn").onclick = async () => {
+        if (!token) return;
+        await api("chat/reset", {});
+        currentPending = null;
+        renderConfirmCards();
+        renderTrace([], null);
+        await loadHistory();
+      };
+      $("previewBtn").onclick = triggerPreviewFromSidebar;
+      $("clearBtn").onclick = () => ask("clear");
+      $("lessSpicyBtn").onclick = () => ask("less spicy");
+      $("trackBtn").onclick = refreshOrderStatus;
+      $("cancelOrderBtn").onclick = async () => {
+        await ask("cancel");
+        await refreshOrderStatus();
+      };
+      $("refreshRecsBtn").onclick = loadRecommendations;
+      $("reloadCatalogBtn").onclick = loadCatalog;
+      $("searchBtn").onclick = loadCatalog;
+      $("qInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); loadCatalog(); }
+      });
+      $("vegToggle").onclick = () => {
+        vegFilter = !vegFilter;
+        $("vegToggle").classList.toggle("active", vegFilter);
+        $("vegToggle").setAttribute("aria-pressed", String(vegFilter));
+        loadCatalog();
+      };
+
+      $("groupBtn").onclick = async () => {
+        if (!token) return $("account").showModal();
+        $("groupStatusMsg").textContent = "";
+        $("groupDialog").showModal();
+        if (activeGroupCode) {
+          try {
+            renderGroupState(await (await api("group-cart/" + activeGroupCode, undefined, "GET")).json());
+          } catch {}
+        }
+      };
+      $("closeGroupBtn").onclick = () => $("groupDialog").close();
+      $("createGroupBtn").onclick = async () => {
+        try {
+          const g = await (await api("group-cart", { label: $("groupLabelInput").value.trim() })).json();
+          $("groupStatusMsg").className = "ok-text";
+          $("groupStatusMsg").textContent = "Created shared cart " + g.code;
+          await renderGroupState(g);
+        } catch (err) {
+          $("groupStatusMsg").className = "err-text";
+          $("groupStatusMsg").textContent = err.message;
+        }
+      };
+      $("joinGroupBtn").onclick = async () => {
+        const code = $("joinCodeInput").value.trim().toUpperCase();
+        if (!code) return;
+        try {
+          const g = await (await api("group-cart/" + code + "/join", { label: $("groupLabelInput").value.trim() })).json();
+          $("groupStatusMsg").className = "ok-text";
+          $("groupStatusMsg").textContent = "Joined group cart " + g.code;
+          await renderGroupState(g);
+        } catch (err) {
+          $("groupStatusMsg").className = "err-text";
+          $("groupStatusMsg").textContent = err.message;
+        }
+      };
+
+      (async function init() {
+        setupVoice();
+        await loadMeta();
+        if (!token) {
+          $("account").showModal();
+          return;
+        }
+        try {
+          await bootAuthenticated();
+        } catch {
+          token = "";
+          sessionStorage.removeItem("token");
+          $("account").showModal();
+        }
+      })();
+    </script>
+  </body>
+</html>

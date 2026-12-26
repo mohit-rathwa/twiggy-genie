@@ -1,0 +1,11 @@
+*
+!requirements.txt
+!main.py
+!agent.py
+!safety.py
+!storage.py
+!group_cart.py
+!entrypoint.py
+!index.html
+!twiggy_genie_v1/
+!twiggy_genie_v1/*.json
