@@ -30,7 +30,7 @@
 
 - **SQLite WAL vs. external RDBMS:** SQLite WAL on a persistent `/data` volume keeps deployment single-container and zero-ops while supporting concurrent readers (SSE `/api/events`, `/api/profile`, catalog searches) alongside serialized writers (`BEGIN IMMEDIATE`). Trade-off: requires single-instance deployment (`replicas = 1`); horizontal scaling across replicas would require PostgreSQL with row-level locking (`SELECT ... FOR UPDATE`).
 - **Gemini `google-genai` + deterministic planner vs. LLM-only:** Running deterministic rules for zero-cost baseline and Gemini for open-ended reasoning yields `0` violations and `< 110 ms` mean local latency without paid API dependency, while allowing live LLM evaluation whenever `GEMINI_API_KEY` is supplied.
-- **Estimated token cost model:** When Gemini runs, `agent.py` computes `estimated_cost_usd` from SDK `usage_metadata` token counts using published Gemini Flash list rates (`$0.30/1M` input, `$2.50/1M` output for `gemini-2.5-flash`).
+- **Estimated token cost model:** When Gemini runs, `agent.py` computes `estimated_cost_usd` from SDK `usage_metadata` token counts using configured Gemini Flash Lite list rates (`$0.10/1M` input, `$0.40/1M` output for `gemini-3.5-flash-lite`).
 - **Non-blocking evaluation headroom:** `/api/eval/token` stays unauthenticated with a high default sliding window (`600/min`) to support automated grading scripts while protecting `/api/login` and `/api/signup` (`40/min`).
 
 ## Dataset Schema Quirk Observed
