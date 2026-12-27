@@ -68,5 +68,27 @@
       {"text": "spicy dosa under 350", "expect_reply": "Reply yes.", "expect_cart_len": 1},
       {"text": "make it two", "expect_reply": "exceeds your requested limit", "expect_qty": 1}
     ]
+  },
+  {
+    "id": "mt-7",
+    "name": "Conversational allergen persists across cart clear and subsequent turns",
+    "profile": {"diet": "veg", "allergens": [], "city": "Bengaluru", "budget": 2000},
+    "turns": [
+      {"text": "dosa, no dairy", "expect_reply": "Reply yes.", "expect_cart_len": 1},
+      {"text": "clear", "expect_reply": "cleared", "expect_cart_len": 0},
+      {"text": "paneer butter masala", "expect_reply": "No matching", "expect_cart_len": 0}
+    ]
+  },
+  {
+    "id": "mt-8",
+    "name": "Multi-turn budget refinement and flexible quantity commands",
+    "profile": {"diet": "veg", "allergens": [], "city": "Bengaluru", "budget": 2000},
+    "turns": [
+      {"text": "masala dosas", "expect_reply": "Reply yes.", "expect_cart_len": 1},
+      {"text": "under 300", "expect_reply": "Reply yes.", "expect_cart_len": 1},
+      {"text": "budget 1200", "expect_reply": "Reply yes.", "expect_cart_len": 1},
+      {"text": "2 portions", "expect_reply": "Reply yes.", "expect_qty": 2},
+      {"text": "one more", "expect_reply": "Reply yes.", "expect_qty": 3}
+    ]
   }
 ]

@@ -405,3 +405,81 @@ class AgentAndBonusTests(unittest.TestCase):
 
         client.post("/api/chat/reset", headers=hdr)
         self.assertEqual(client.get("/api/history", headers=hdr).json()["messages"], [])
+
+    def test_conversational_allergen_persists_across_turns_and_clear(self) -> None:
+        self.new_user(city="Bengaluru", diet="veg", allergens=[], budget=2000)
+        self.ask("dosa, no dairy please")
+        self.ask("clear")
+        # Subsequent unrelated request must still honor "no dairy" declared earlier.
+        reply, _ = self.ask("paneer butter masala")
+        self.assertIn("No matching", reply)
+        self.assertEqual(g.view_cart().items, [])
+
+    def test_gemini_mode_persists_and_blocks_conversational_allergen(self) -> None:
+        self.new_user(city="Bengaluru", diet="veg", allergens=[], budget=2000)
+        dairy_id = next(
+            d["id"]
+            for d in g.D.values()
+            if g.R[d["restaurant_id"]]["city"] == "Bengaluru"
+            and g.R[d["restaurant_id"]]["is_open"]
+            and d["veg_type"] == "veg"
+            and "dairy" in d["allergens"]
+        )
+        fake_client = _FakeClient(
+            [
+                _fake_response(text="Noted, avoiding dairy."),
+                _fake_response(
+                    function_calls=[
+                        SimpleNamespace(name="add_to_cart", args={"dish_id": dairy_id, "quantity": 1}),
+                    ]
+                ),
+                _fake_response(text="That dish contains dairy, so I could not add it."),
+            ]
+        )
+        with patch.dict(os.environ, {"GEMINI_API_KEY": "test-fake-key"}), patch.object(
+            agent.genai, "Client", return_value=fake_client
+        ):
+            asyncio.run(
+                agent.run_agent(
+                    "I am allergic to dairy",
+                    [],
+                    mcp_server=g.m,
+                    call_tool=g._call_mcp_tool,
+                    session_ctx=g.session,
+                    restaurants=g.R,
+                    dishes=g.D,
+                )
+            )
+            reply, _ = asyncio.run(
+                agent.run_agent(
+                    "get paneer dish",
+                    [],
+                    mcp_server=g.m,
+                    call_tool=g._call_mcp_tool,
+                    session_ctx=g.session,
+                    restaurants=g.R,
+                    dishes=g.D,
+                )
+            )
+        self.assertEqual(g.view_cart().items, [])
+        self.assertIn("dairy", reply.lower())
+
+    def test_multiturn_budget_refinement_plurals_and_quantity_variants(self) -> None:
+        self.new_user(city="Bengaluru", diet="veg", allergens=[], budget=2000)
+        self.ask("masala dosas")
+        self.assertEqual(len(g.view_cart().items), 1)
+        self.ask("under 300")
+        self.assertLessEqual(g.view_cart().items[0].price, 300)
+        self.ask("budget 1200")
+        self.ask("2 portions")
+        self.assertEqual(g.view_cart().items[0].quantity, 2)
+        self.ask("one more")
+        self.assertEqual(g.view_cart().items[0].quantity, 3)
+        self.ask("change to 2")
+        self.assertEqual(g.view_cart().items[0].quantity, 2)
+
+    def test_ambiguous_requests_clarify_without_cart_mutation(self) -> None:
+        for text in ("food", "order something", "hungry"):
+            reply, _ = self.ask(text)
+            self.assertIn("?", reply)
+            self.assertEqual(g.view_cart().items, [])

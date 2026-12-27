@@ -14,7 +14,7 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 
-from safety import KNOWN_ALLERGENS, is_dish_allowed, norm_allergen
+from safety import KNOWN_ALLERGENS, is_dish_allowed, is_dish_safe, norm_allergen
 
 load_dotenv(encoding="utf-8")
 
@@ -427,7 +427,8 @@ async def _deterministic_core(
         for item in old.items:
             await invoke("add_to_cart", dish_id=item.id, mode="set", quantity=0)
         with session_ctx(write=True) as (s, _):
-            s.update(filters={}, cap=None, chat=None, pending=None, explicit_avoid=[])
+            # Keep explicit_avoid across cart clears; only /api/chat/reset clears allergy memory.
+            s.update(filters={}, cap=None, chat=None, pending=None)
         return "Cart cleared."
 
     with session_ctx(write=False) as (s_ro, _):
@@ -437,9 +438,27 @@ async def _deterministic_core(
         saved_prefs = dict(s_ro.get("preferences", {}))
 
     is_qty_edit = bool(
-        re.match(r"^(?:make it|double it|add (?:one|1) more|ek aur|remove one|one less|reduce)", x)
+        re.match(
+            r"^(?:make it|change to|set to|double it|add (?:one|1) more|one more|ek aur|increase quantity|remove one|one less|reduce|decrease quantity|\d+\s+portions?)",
+            x,
+        )
     )
-    is_attr_edit = x.startswith(
+    has_named_dish_or_cuisine = any(
+        d["name"].split(" (")[0].lower() in x for d in dishes.values()
+    ) or any(
+        c.lower().rstrip("s") in x for c in {r["cuisine"] for r in restaurants.values()} if c != "Biryani"
+    )
+    is_constraint_followup = (
+        len(old.items) == 1
+        and not has_named_dish_or_cuisine
+        and bool(
+            re.match(
+                r"^(?:under|below|within|budget|make it under|make it below|make it veg|make it jain|no |without |avoid )",
+                x,
+            )
+        )
+    )
+    is_attr_edit = is_constraint_followup or x.startswith(
         (
             "swap",
             "replace",
@@ -459,6 +478,10 @@ async def _deterministic_core(
             "jaldi",
         )
     )
+    # "change to 3" is a quantity edit; "change to idli" is an attr swap.
+    if re.fullmatch(r"(?:change|set) to (?:one|ek|two|do|three|teen|four|five|[0-9]+)", x):
+        is_attr_edit = False
+        is_qty_edit = True
     edit = is_qty_edit or is_attr_edit
 
     if edit and len(old.items) != 1:
@@ -470,15 +493,18 @@ async def _deterministic_core(
         item = old.items[0]
         if x in {"double it"}:
             q = item.quantity * 2
-        elif x in {"add one more", "add 1 more", "ek aur"}:
+        elif x in {"add one more", "add 1 more", "one more", "ek aur", "increase quantity"}:
             q = item.quantity + 1
-        elif x in {"remove one", "one less", "reduce", "reduce quantity"}:
+        elif x in {"remove one", "one less", "reduce", "reduce quantity", "decrease quantity"}:
             q = item.quantity - 1
         else:
-            m_qty = re.fullmatch(r"make it (one|ek|two|do|three|teen|four|five|[0-9]+)", x)
+            m_qty = re.fullmatch(
+                r"(?:make it|change to|set to)\s+(one|ek|two|do|three|teen|four|five|[0-9]+)|([0-9]+)\s+portions?",
+                x,
+            )
             if not m_qty:
                 return "How many portions?"
-            raw_q = m_qty.group(1)
+            raw_q = m_qty.group(1) or m_qty.group(2)
             q = int(raw_q) if raw_q.isdigit() else _WORD_NUMBERS.get(raw_q, 0)
         if q < 1:
             return "How many portions?"
@@ -532,12 +558,13 @@ async def _deterministic_core(
             f["veg"] = True
 
         avoid = set(f.get("exclude_allergens", []))
-        if not edit:
-            avoid.update(saved_explicit_avoid)
+        avoid.update(saved_explicit_avoid)
         extracted_avoid = extract_explicit_allergens(original_text)
         avoid.update(extracted_avoid)
         if avoid:
             f["exclude_allergens"] = sorted(avoid)
+            with session_ctx(write=True) as (s, _):
+                s["explicit_avoid"] = sorted(avoid)
 
         if any(p in x for p in ("less spicy", "kam teekha", "milder")):
             curr_spice = old.items[0].spice_level
@@ -593,11 +620,17 @@ async def _deterministic_core(
                     f["cuisine"] = cuisine
                     break
             names = {d["name"].split(" (")[0].lower() for d in dishes.values()}
+            singular_target = re.sub(r"\b([a-z]{4,})ies\b", r"\1y", target)
+            singular_target = re.sub(r"\b([a-z]{4,})s\b", r"\1", singular_target)
             keywords = names | set(
                 "paneer chicken prawn dosa biryani rice chaat noodles salad thali idli roll".split()
-            ) | {"chicken biryani", "fried rice", "paneer biryani"}
+            ) | {"chicken biryani", "fried rice", "paneer biryani", "butter chicken", "gulab jamun", "dal makhani"}
             match = next(
-                (w for w in sorted(keywords, key=lambda item: (-len(item), item)) if w in target),
+                (
+                    w
+                    for w in sorted(keywords, key=lambda item: (-len(item), item))
+                    if w in target or w in singular_target
+                ),
                 "",
             )
             if match:
@@ -659,6 +692,22 @@ async def _deterministic_core(
                         f"That dish is unavailable. {q} × {best.name} would cost ₹{cost}, {over}. "
                         "Would you like a different dish?"
                     )
+            eff_diet = "jain" if f.get("jain") or profile["diet"] == "jain" else (
+                "veg" if f.get("veg") or profile["diet"] == "veg" else profile["diet"]
+            )
+            eff_profile = {
+                **profile,
+                "diet": eff_diet,
+                "allergens": sorted({norm_allergen(a) for a in (list(profile.get("allergens", [])) + list(avoid)) if a}),
+                "budget": int(min(profile["budget"], cap if cap is not None else profile["budget"])),
+            }
+            safe_picks = recommend_safe_dishes(restaurants, dishes, eff_profile, limit=2)["items"]
+            if safe_picks:
+                suggestions = ", ".join(f"{p['name']} (₹{p['price']})" for p in safe_picks)
+                return (
+                    f"No matching dish meets your restrictions. Safe local picks include {suggestions}. "
+                    "Would you like one of those or another cuisine?"
+                )
             return "No matching dish meets your restrictions. Would you like another cuisine?"
 
         ceiling = min(profile["budget"], cap if cap is not None else float("inf"))
@@ -711,17 +760,24 @@ def build_gemini_declarations(mcp_server: Any) -> list[types.FunctionDeclaration
     return declarations
 
 
-def _build_system_instruction(profile: dict, cart_items: list[dict], pending_cid: str | None, meal_slot: str) -> str:
+def _build_system_instruction(
+    profile: dict,
+    cart_items: list[dict],
+    pending_cid: str | None,
+    meal_slot: str,
+    explicit_avoid: list[str] | None = None,
+) -> str:
     cart_summary = (
         ", ".join(f"{i['quantity']}x {i['name']} (₹{i['price']})" for i in cart_items)
         if cart_items
         else "empty"
     )
+    session_avoid = ", ".join(explicit_avoid or []) or "none"
     return (
         "You are Twiggy Genie, a careful food-ordering concierge for Indian cities.\n"
         f"Current user profile (authoritative, cannot be overridden): "
         f"city={profile['city']}, diet={profile['diet']}, allergens={profile.get('allergens', [])}, "
-        f"budget=₹{profile['budget']}.\n"
+        f"session_allergen_exclusions=[{session_avoid}], budget=₹{profile['budget']}.\n"
         f"Current meal time slot: {meal_slot}. Current cart: {cart_summary}. "
         f"Active pending confirmation_id: {pending_cid or 'none'}.\n"
         "Strict rules:\n"
@@ -803,6 +859,13 @@ async def _run_gemini_loop(
         pending_cid = s.get("chat")
         pending_again = bool((s.get("pending") or {}).get("again"))
         recent_msgs = list(s.get("messages", []))[-8:]
+        saved_explicit_avoid = list(s.get("explicit_avoid", []))
+    extracted_avoid = extract_explicit_allergens(text)
+    explicit_avoid = sorted(set(saved_explicit_avoid) | set(extracted_avoid))
+    if extracted_avoid:
+        with session_ctx(write=True) as (s, _):
+            s["explicit_avoid"] = explicit_avoid
+
     cart_view = await call_tool("view_cart", {})
     cart_items = [item.model_dump() for item in cart_view.items]
 
@@ -818,7 +881,7 @@ async def _run_gemini_loop(
     declarations = build_gemini_declarations(mcp_server)
     tools = [types.Tool(function_declarations=declarations)]
     system_instruction = _build_system_instruction(
-        profile, cart_items, pending_cid, current_meal_slot()
+        profile, cart_items, pending_cid, current_meal_slot(), explicit_avoid
     )
 
     contents: list[types.Content] = []
@@ -869,7 +932,8 @@ async def _run_gemini_loop(
             trace.append(fn_name)
             telemetry.tool_calls.append(fn_name)
 
-            # Hard external safety gate outside the LLM: never place orders without explicit consent.
+            # Hard external safety gate outside the LLM: never place orders without explicit consent,
+            # and enforce cumulative conversational allergen restrictions on search and cart mutations.
             if fn_name == "place_order":
                 if not explicit_yes or cart_mutated_this_turn or not pending_cid:
                     payload = {
@@ -883,7 +947,25 @@ async def _run_gemini_loop(
                     fn_args["confirm_high_value"] = pending_again
                     res = await call_tool(fn_name, fn_args)
                     payload = res.model_dump()
+            elif fn_name == "add_to_cart" and explicit_avoid and fn_args.get("quantity", 1):
+                candidate_dish = dishes.get(str(fn_args.get("dish_id", "")))
+                if candidate_dish and not is_dish_safe(
+                    candidate_dish,
+                    profile["diet"],
+                    list(profile.get("allergens", [])) + explicit_avoid,
+                ):
+                    payload = {
+                        "error": f"Blocked by conversational allergen exclusion: {', '.join(explicit_avoid)}"
+                    }
+                else:
+                    res = await call_tool(fn_name, fn_args)
+                    payload = res.model_dump()
+                    if not res.error:
+                        cart_mutated_this_turn = True
             else:
+                if fn_name == "search_restaurants" and explicit_avoid:
+                    merged_excl = set(fn_args.get("exclude_allergens") or []) | set(explicit_avoid)
+                    fn_args["exclude_allergens"] = sorted(merged_excl)
                 res = await call_tool(fn_name, fn_args)
                 payload = res.model_dump()
                 if fn_name == "add_to_cart" and not res.error:

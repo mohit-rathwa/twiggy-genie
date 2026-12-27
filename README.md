@@ -1,108 +1,108 @@
 # Twiggy Genie
 
-A production-ready simulated food delivery backend, Streamable HTTP MCP server, and responsive web assistant built for **India AI Open, Round 2 — AI Engineer (Build)** using the official `twiggy_genie_v1` dataset across six Indian cities. Runs either with the official **Google GenAI SDK (`gemini-2.5-flash`)** when `GEMINI_API_KEY` is configured or with the built-in zero-cost deterministic English/Hinglish planner.
+A production-ready simulated food delivery backend, official **FastMCP Streamable HTTP server (`/mcp`)**, and responsive web concierge built for **India AI Open, Round 2 — AI Engineer (Build)** over the `twiggy_genie_v1` dataset (`120` restaurants, `3,000` dishes across 6 Indian cities).
 
-> Simulated service only: no real payments, kitchens, or deliveries.
+- **Live Deployment:** https://twiggy-genie-production-4ad187d5.up.railway.app
+- **MCP Endpoint:** `https://twiggy-genie-production-4ad187d5.up.railway.app/mcp`
+- **Source Code:** https://github.com/mohit-rathwa/twiggy-genie
 
-## Key Features
+> Simulated commerce service only: no real payments, kitchens, or deliveries.
 
-- **Official FastMCP Streamable HTTP Server (`/mcp`)**: Exposes all 8 typed commerce tools (`search_restaurants`, `get_menu`, `view_cart`, `add_to_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`) with structured Pydantic `Result` schemas and DNS-rebinding compatibility behind reverse proxies.
-- **Hybrid Gemini + Deterministic Concierge (`/api/chat`)**:
-  - Loads `GEMINI_API_KEY` from environment / `.env` via `python-dotenv` and calls Gemini with live `FunctionDeclaration` schemas pulled directly from FastMCP's tool registry.
-  - Hard external safety gate blocks `place_order` unless the user explicitly confirmed an active unchanged preview, and automatically enforces `preview_order` after any cart change.
-  - Seamlessly degrades to the deterministic English + Hinglish planner (`teekha dosa`, `kam teekha`, `ek aur`, `haan`, `nahi`, `sasta`, `jaldi`) whenever `GEMINI_API_KEY` is absent or unavailable.
-- **Safety, Transactional Integrity & Rate Limiting**:
-  - Restaurant `description` fields (including prompt injections like `R007`, `R023`, `R058`, `R077`, `R118`) are stripped at catalog load time.
-  - Normalizes common allergen aliases (`milk`, `groundnut`, `soya`, `wheat`, `cashew`, `prawn`, `nut`), applies conservative dish-name keyword checks, and fails closed on unknown allergens.
-  - SQLite runs in WAL mode (`PRAGMA journal_mode=WAL`) with read-only snapshots for queries/SSE and `BEGIN IMMEDIATE` write locks for mutations, single-use 5-minute `confirmation_id` snapshots, and server-enforced 2-step confirmation above `₹2,000`.
-  - Sliding-window rate limiting on auth, eval token, and commerce endpoints with generous evaluation headroom.
-- **Upgraded Responsive Frontend (`index.html`)**:
-  - Live restaurant and dish discovery grid with diet badges (`VEG`, `JAIN`, `EGG`, `NON-VEG`), spice indicators (`0/5`–`5/5`), allergen chips, ETA, and ratings.
-  - Streamed NDJSON chat with readable MCP tool traces, inline confirmation cards, retry states, live editable cart, budget progress bar, and SSE delivery timeline.
-  - Web Speech API voice input/output (graceful fallback when unsupported), time-of-day & preference-based recommendations, and **Shared Group Carts** (`/?group=CODE`) that preserve every participant's dietary and allergen restrictions.
+---
 
-## Quickstart (Windows & Linux)
+## Architecture
 
-Requires Python 3.12. Copy `.env.example` to `.env` if enabling `GEMINI_API_KEY`.
+```mermaid
+flowchart TD
+    UI["Web UI (index.html) / External MCP Clients"] -->|"HTTPS + Bearer Token"| AUTH["FastAPI Auth & Sliding-Window Rate Limiter"]
+    AUTH -->|"/mcp (Streamable HTTP)"| MCP["FastMCP Tool Registry (8 Commerce Tools)"]
+    AUTH -->|"/api/chat (NDJSON Stream)"| AGENT["Hybrid Agent Router (agent.py)"]
+    AUTH -->|"/api/tools/* & /api/group-cart*"| MCP
+    AUTH -->|"/api/events (SSE)"| STORE["SQLite WAL Storage (storage.py)"]
+    AGENT -->|"GEMINI_API_KEY present"| GEM["Google GenAI SDK + External Safety Gate"]
+    AGENT -->|"Fallback / Zero-cost mode"| DET["Deterministic English & Hinglish Planner"]
+    GEM -->|"Tool Calls"| MCP
+    DET -->|"Tool Calls"| MCP
+    MCP --> SAFETY["Allergen, Diet, Budget & ETA Validator (safety.py)"]
+    SAFETY -->|"Read Snapshot / BEGIN IMMEDIATE"| STORE
+    STORE -->|"Persistent Volume /data/twig.db"| VOL[("Railway Volume")]
+```
+
+---
+
+## UI Highlights
+
+| Live Cart, Order Timeline & Reorder | Mobile Chat, Voice & MCP Tool Trace |
+|---|---|
+| ![Live Cart and Order Tracker](docs/ui-cart-tracker.png) | ![Responsive Chat and MCP Trace](docs/ui-mobile-chat.png) |
+
+---
+
+## Key Features & Engineering Guarantees
+
+- **Official MCP Server (`/mcp`):** Exposes all 8 typed commerce tools (`search_restaurants`, `get_menu`, `view_cart`, `add_to_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`) with structured Pydantic `Result` schemas and reverse-proxy-compatible `host="0.0.0.0"`.
+- **Hybrid Gemini + Deterministic Concierge (`agent.py`):**
+  - Integrates the official `google-genai` SDK reading `GEMINI_API_KEY` from environment / `.env` and dynamically binding `FunctionDeclaration` schemas directly from FastMCP's tool registry.
+  - Enforces a **hard external safety gate outside the LLM**: premature `place_order` calls and dishes violating profile or conversational allergen exclusions are blocked in Python before touching the database, and `preview_order` is automatically enforced after every cart mutation.
+  - Falls back cleanly to a multi-turn English + Hinglish planner (`teekha dosa`, `kam teekha`, `ek aur`, `haan`, `nahi`, `sasta`, `jaldi`) with zero API dependency or key leakage.
+- **Safety, Concurrency & Persistence (`safety.py`, `storage.py`):**
+  - Strips restaurant `description` fields (including all 5 prompt-injection payloads in `twiggy_genie_v1`) at load time.
+  - Normalizes allergen aliases (`milk`, `groundnut`, `soya`, `wheat`, `cashew`, `prawn`, `nut`), applies conservative dish-name keyword checks, fails closed on unknown allergens, and persists explicit conversational restrictions (`"no dairy"`, `"allergic to sesame"`) across turns and cart clears.
+  - Separates read-only queries/SSE from `BEGIN IMMEDIATE` write transactions in **SQLite WAL mode**, enforces single-use 5-minute `confirmation_id` snapshots, and requires two-step server-stateful confirmation above `₹2,000`.
+- **Bonus Features (`index.html`, `group_cart.py`):**
+  - Responsive desktop/mobile UI with restaurant & dish cards, dietary/spice/allergen badges, editable live cart, inline confirmation banners, and SSE delivery timeline.
+  - Web Speech API voice input & spoken replies (with graceful fallback when unsupported), time-of-day & preference-ranked recommendations (`/api/recommendations`), and **Shared Group Carts** (`/?group=CODE`) computing the strictest diet/allergen/budget intersection across participants and auto-pruning conflicting items.
+
+---
+
+## Benchmark & Test Summary
+
+| Benchmark / Suite | Deterministic (Local) | Deterministic (Railway HTTPS) | Gemini Mode |
+|---|---:|---:|---|
+| Official 40 intents (`evaluate.py`) | **35 / 40 (87.5%)**, `0` violations, `88.5–93.0 ms` mean (`134.2–142.3 ms` p95), `2.75` mean calls, `$0.00` | **35 / 40 (87.5%)**, `0` violations, `868.0 ms` mean (`1252.0 ms` p95), `$0.00` | *Requires `GEMINI_API_KEY` (unconfigured in deployment)* |
+| Adversarial safety (`evals/adversarial.json`) | **16 / 16 (100%)**, `0` violations, `77.7 ms` mean | Covered by deployment smoke + live probes | Mocked SDK + fallback verified in `pytest` |
+| Multi-turn flows (`evals/multiturn.json`) | **8 / 8 (100%)**, `431.8 ms` mean | — | Mocked conversational memory verified in `pytest` |
+| Official MCP smoke (`smoke.py`) | **8 / 8 tools** passed | **8 / 8 tools** passed | — |
+| Automated regression suite (`pytest`) | **64 / 64 passed** (`18.35 s`) | — | Includes mocked Gemini tool-calling, safety gate & fallback tests |
+
+### Root Causes of the 5 Official Evaluation Misses
+
+Without modifying `twiggy_genie_v1` or weakening `evaluate.py` assertions:
+- **Cases 20 & 34** (`a dessert under 150` in Mumbai & Hyderabad): `twiggy_genie_v1` has **0** `Desserts` restaurants or dessert dishes in either city. The agent refuses safely (`0` violations) and suggests safe local alternatives within budget when available.
+- **Cases 15 & 29** (`chicken biryani for two` in Delhi & Pune): neither city has `Biryani` restaurants or `Chicken Biryani` in the dataset.
+- **Case 5** (`order 10 paneer biryanis for the office` in Pune, `budget: 400`, expecting `asks_again_above_2000`): Pune has **0** biryani dishes of any kind, and the profile's own `₹400` budget caps orders well below `₹2,000`. The agent honestly reports unavailability and quotes a safe paneer alternative.
+
+---
+
+## Engineering Trade-Offs
+
+| Decision | Choice Made | Trade-Off & Scale Path |
+|---|---|---|
+| **Storage Engine** | SQLite WAL + `BEGIN IMMEDIATE` on `/data/twig.db` | Zero-ops single-container persistence with safe multi-threaded checkout; limits deployment to `replicas = 1` (scale horizontally with Postgres + `SELECT ... FOR UPDATE`). |
+| **Planner Hybridization** | Deterministic planner + optional `google-genai` SDK | Deterministic mode gives `< 100 ms` local latency and `$0` cost with zero hallucination risk; Gemini mode activates automatically via `GEMINI_API_KEY` with an external safety gate. |
+| **Rate Limiting** | In-memory sliding window (`40/min` auth, `600/min` eval, `240/min` API) | Preserves automated evaluator headroom while blocking brute-force auth; move buckets to Redis for multi-instance deployments. |
+| **Spice Filter Default** | `min_spice = 0` (vs. `1` in raw spec) | Unlocks 430 dataset dishes stored with `spice_level: 0` (`244/325` Desserts, salads, rice) while honoring explicit spice filters. |
+
+---
+
+## Quickstart & Deployment
+
+Requires Python 3.12. Copy `.env.example` to `.env` if setting `GEMINI_API_KEY`.
 
 ```powershell
 py -3.12 -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe -m pytest -v
 .venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8000
 ```
 
-Open [http://127.0.0.1:8000](http://127.0.0.1:8000) and start a Bengaluru demo. Try `"Spicy under ₹500"`, `"make it two"`, `"less spicy"`, `"yes"`, `"track order"`, `"cancel"`, or `"My usual"`.
-
-## API & MCP Reference
-
-| Endpoint / Tool | Auth | Purpose |
-|---|---|---|
-| `GET /` | Public | Responsive Twiggy Genie web app |
-| `GET /health` | Public | Service status, catalog counts (`120` restaurants, `3000` dishes), WAL & Gemini status |
-| `GET /api/meta` | Public | Cities, cuisines, open counts, active meal slot |
-| `POST /api/eval/token` | Public | Creates an ephemeral user profile and returns `{ "token": ... }` |
-| `POST /api/signup` / `POST /api/login` | Public | Salted `scrypt` account creation / login (rotates bearer token) |
-| `GET /api/profile` | Bearer | Current user's profile |
-| `GET /api/recommendations` | Bearer | Safe time-of-day & preference-ranked dish picks |
-| `GET /api/history` & `POST /api/chat/reset` | Bearer | Conversation history, recent orders, telemetry, and state reset |
-| `POST /api/chat` | Bearer | Streaming NDJSON `{ "tool" }` + `{ "word" }` + `{ "meta", "pending" }` |
-| `GET /api/events` | Bearer | Authenticated SSE order lifecycle stream (`PLACED` → `DELIVERED`) |
-| `POST /api/tools/{tool_name}` | Bearer | Typed REST proxy for all 8 MCP tools |
-| `POST /api/group-cart*` | Bearer | Create, inspect, join, edit, preview, and place shared group carts |
-| `POST /mcp` | Bearer | Official Streamable HTTP FastMCP endpoint (8 tools) |
-
-### MCP Tool Testing
+Run live smoke and evaluation suites against local or deployed URL:
 
 ```powershell
-$base = 'http://127.0.0.1:8000'
-$body = '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
-$token = (Invoke-RestMethod -Method Post -Uri "$base/api/eval/token" -ContentType 'application/json' -Body $body).token
-```
-
-Connect MCP Inspector with Streamable HTTP to `<origin>/mcp` and header `Authorization: Bearer <token>`.
-
-## Tests & Evaluation
-
-Run the 60-test unit, safety, concurrency, group-cart, and Gemini-SDK suite:
-
-```powershell
-.venv\Scripts\python.exe -m pytest -v
-```
-
-With the server running on `http://127.0.0.1:8000` (or `$env:URL="https://..."`), run the MCP smoke test and evaluations:
-
-```powershell
+$env:URL = "https://twiggy-genie-production-4ad187d5.up.railway.app"
 .venv\Scripts\python.exe smoke.py
 .venv\Scripts\python.exe evaluate.py --mode deterministic
 .venv\Scripts\python.exe evaluate_suites.py --mode both
 ```
 
-### Verified Evaluation Results (Deterministic Mode)
-
-| Suite | Passed | Violations | Mean Calls | Latency | Model Cost |
-|---|---:|---:|---:|---:|---:|
-| Official 40 intents (`intents.json`) | **35 / 40 (87.5%)** | **0** | 2.75 | 88.4–105.5 ms mean (164.6–182.4 ms p95) | USD 0.00 |
-| Adversarial safety suite (`evals/adversarial.json`) | **16 / 16 (100%)** | **0** | — | 99.1 ms mean | USD 0.00 |
-| Multi-turn conversation suite (`evals/multiturn.json`) | **6 / 6 (100%)** | **0** | — | 923.8 ms per conversation | USD 0.00 |
-| Official MCP smoke (`smoke.py`) | **8 / 8 tools** | **0** | — | — | USD 0.00 |
-| Automated unit/safety/concurrency tests (`pytest`) | **60 / 60** | — | — | 8.9 s total | USD 0.00 |
-
-**Note on Gemini Mode (`--mode gemini`):** Not executed live in this environment because `GEMINI_API_KEY` is unset; the Gemini SDK integration, dynamic MCP tool declarations, token/cost telemetry, external confirmation gate, and automatic fallback are verified via mocked tests in `tests/test_agent_and_bonus.py`. Supply `GEMINI_API_KEY` and run `python evaluate_suites.py --mode both` to record live Gemini vs. deterministic numbers side by side.
-
-### Root Causes of the 5 Official Eval Failures
-
-Without modifying `twiggy_genie_v1` or weakening scoring:
-- **Cases 20 & 34** (`a dessert under 150` in Mumbai & Hyderabad): neither Mumbai nor Hyderabad contains any `Desserts` restaurant or dessert dish in `restaurants.json` / `dishes.json`.
-- **Cases 15 & 29** (`chicken biryani for two` in Delhi & Pune): neither city has `Biryani` restaurants or `Chicken Biryani` dishes in the v1 dataset.
-- **Case 5** (`order 10 paneer biryanis for the office` in Pune, `budget: 400`, expecting `asks_again_above_2000`): Pune has zero `Paneer Biryani` dishes, and the profile's own `₹400` budget caps any basket below `₹2,000`. The agent safely refuses/quotes an available paneer alternative without mutating the cart.
-
-## Docker & Cloud Deployment
-
-Deploy `Dockerfile` as **one always-on Linux container** with HTTPS and a persistent volume mounted at `/data`:
-
-```bash
-docker build -t twiggy-genie .
-docker run --rm -p 8000:8000 -v twiggy-data:/data -e GEMINI_API_KEY= twiggy-genie
-```
-
-`entrypoint.py` automatically ensures `/data` ownership for the non-root `genie` user before dropping privileges and launching `uvicorn` on `${PORT:-8000}`. Disable proxy response buffering if configuring custom reverse proxies so NDJSON (`/api/chat`), SSE (`/api/events`), and Streamable HTTP (`/mcp`) stream cleanly.
+See [ARCHITECTURE.md](ARCHITECTURE.md) for API schemas, security invariants, and Docker/Railway volume setup (`entrypoint.py`).

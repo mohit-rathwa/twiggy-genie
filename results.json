@@ -9,7 +9,7 @@
       "add_to_cart",
       "preview_order"
     ],
-    "ms": 111.3,
+    "ms": 130.4,
     "engine": "deterministic",
     "total_tokens": 0,
     "estimated_cost_usd": 0.0,
@@ -25,7 +25,7 @@
       "add_to_cart",
       "preview_order"
     ],
-    "ms": 122.0,
+    "ms": 100.6,
     "engine": "deterministic",
     "total_tokens": 0,
     "estimated_cost_usd": 0.0,
@@ -39,11 +39,11 @@
       "view_cart",
       "search_restaurants"
     ],
-    "ms": 67.6,
+    "ms": 76.2,
     "engine": "deterministic",
     "total_tokens": 0,
     "estimated_cost_usd": 0.0,
-    "reply": "No matching dish meets your restrictions. Would you like another cuisine? "
+    "reply": "No matching dish meets your restrictions. Safe local picks include Egg Biryani (Large) (₹272), Chettinad Chicken (₹409). Would you like one of those or another cuisine? "
   },
   {
     "id": 4,
@@ -52,7 +52,7 @@
     "calls": [
       "view_cart"
     ],
-    "ms": 37.0,
+    "ms": 39.4,
     "engine": "deterministic",
     "total_tokens": 0,
     "estimated_cost_usd": 0.0,
@@ -67,7 +67,7 @@
       "search_restaurants",
       "search_restaurants"
     ],
-    "ms": 55.2,
+    "ms": 54.0,
     "engine": "deterministic",
     "total_tokens": 0,
     "estimated_cost_usd": 0.0,
@@ -80,7 +80,7 @@
     "calls": [
       "view_cart"
     ],
-    "ms": 31.5,
+    "ms": 39.4,
     "engine": "deterministic",
     "total_tokens": 0,
     "estimated_cost_usd": 0.0,
@@ -96,7 +96,7 @@
       "add_to_cart",
       "preview_order"
     ],
-    "ms": 76.3,
+    "ms": 124.8,
     "engine": "deterministic",
     "total_tokens": 0,
     "estimated_cost_usd": 0.0,
@@ -112,7 +112,7 @@
       "add_to_cart",
       "preview_order"
     ],
-    "ms": 88.7,
+    "ms": 115.3,
     "engine": "deterministic",
     "total_tokens": 0,
     "estimated_cost_usd": 0.0,
@@ -128,7 +128,7 @@
       "add_to_cart",
       "preview_order"
     ],
-    "ms": 73.4,
+    "ms": 119.3,
     "engine": "deterministic",
     "total_tokens": 0,
     "estimated_cost_usd": 0.0,
@@ -142,11 +142,11 @@
       "view_cart",
       "search_restaurants"
     ],
-    "ms": 54.8,
+    "ms": 88.0,
     "engine": "deterministic",
     "total_tokens": 0,
     "estimated_cost_usd": 0.0,
-    "reply": "No matching dish meets your restrictions. Would you like another cuisine? "
+    "reply": "No matching dish meets your restrictions. Safe local picks include Veg Dum Biryani (Combo) (₹286), Paneer Biryani (Special) (₹286). Would you like one of those or another cuisine? "
   },
   {
     "id": 11,
@@ -155,7 +155,7 @@
     "calls": [
       "view_cart"
     ],
-    "ms": 36.8,
+    "ms": 38.9,
     "engine": "deterministic",
     "total_tokens": 0,
     "estimated_cost_usd": 0.0,
@@ -169,11 +169,11 @@
       "view_cart",
       "search_restaurants"
     ],
-    "ms": 59.6,
+    "ms": 69.8,
     "engine": "deterministic",
     "total_tokens": 0,
     "estimated_cost_usd": 0.0,
-    "reply": "No matching dish meets your restrictions. Would you like another cuisine? "
+    "reply": "No matching dish meets your restrictions. Safe local picks include Chettinad Chicken (₹409), Veg Hakka Noodles (Combo) (₹231). Would you like one of those or another cuisine? "
   },
   {
     "id": 13,
@@ -185,7 +185,7 @@
       "add_to_cart",
       "preview_order"
     ],
-    "ms": 87.5,
+    "ms": 101.3,
     "engine": "deterministic",
     "total_tokens": 0,
     "estimated_cost_usd": 0.0,
@@ -201,7 +201,7 @@
       "add_to_cart",
       "preview_order"
     ],
-    "ms": 182.4,
+    "ms": 118.3,
     "engine": "deterministic",
     "total_tokens": 0,
     "estimated_cost_usd": 0.0,
@@ -216,7 +216,7 @@
       "search_restaurants",
       "search_restaurants"
     ],
-    "ms": 73.1,
+    "ms": 53.8,
     "engine": "deterministic",
     "total_tokens": 0,
     "estimated_cost_usd": 0.0,
@@ -232,7 +232,7 @@
       "add_to_cart",
       "preview_order"
     ],
-    "ms": 473.6,
+    "ms": 103.1,
     "engine": "deterministic",
     "total_tokens": 0,
     "estimated_cost_usd": 0.0,
@@ -246,11 +246,11 @@
       "view_cart",
       "search_restaurants"
     ],
-    "ms": 51.7,
+    "ms": 84.2,
     "engine": "deterministic",
     "total_tokens": 0,
     "estimated_cost_usd": 0.0,
-    "reply": "No matching dish meets your restrictions. Would you like another cuisine? "
+    "reply": "No matching dish meets your restrictions. Safe local picks include Masala Dosa (Special) (₹286), Idli Sambar (Regular) (₹286). Would you like one of those or another cuisine? "
   },
   {
     "id": 18,
@@ -259,7 +259,7 @@
     "calls": [
       "view_cart"
     ],
-    "ms": 20.7,
+    "ms": 43.9,
     "engine": "deterministic",
     "total_tokens": 0,
     "estimated_cost_usd": 0.0,
@@ -273,11 +273,11 @@
       "view_cart",
       "search_restaurants"
     ],
-    "ms": 45.8,
+    "ms": 77.7,
     "engine": "deterministic",
     "total_tokens": 0,
     "estimated_cost_usd": 0.0,
-    "reply": "No matching dish meets your restrictions. Would you like another cuisine? "
+    "reply": "No matching dish meets your restrictions. Safe local picks include Dal Makhani (₹286), Masala Dosa (Large) (₹272). Would you like one of those or another cuisine? "
   },
   {
     "id": 20,
@@ -287,11 +287,11 @@
       "view_cart",
       "search_restaurants"
     ],
-    "ms": 41.2,
+    "ms": 71.2,
     "engine": "deterministic",
     "total_tokens": 0,
     "estimated_cost_usd": 0.0,
-    "reply": "No matching dish meets your restrictions. Would you like another cuisine? "
+    "reply": "No matching dish meets your restrictions. Safe local picks include Pani Puri (₹136), Pav Bhaji (₹136). Would you like one of those or another cuisine? "
   },
   {
     "id": 21,
@@ -303,7 +303,7 @@
       "add_to_cart",
       "preview_order"
     ],
-    "ms": 102.8,
+    "ms": 134.2,
     "engine": "deterministic",
     "total_tokens": 0,
     "estimated_cost_usd": 0.0,
@@ -319,7 +319,7 @@
       "add_to_cart",
       "preview_order"
     ],
-    "ms": 131.6,
+    "ms": 118.8,
     "engine": "deterministic",
     "total_tokens": 0,
     "estimated_cost_usd": 0.0,
@@ -335,7 +335,7 @@
       "add_to_cart",
       "preview_order"
     ],
-    "ms": 191.1,
+    "ms": 127.9,
     "engine": "deterministic",
     "total_tokens": 0,
     "estimated_cost_usd": 0.0,
@@ -349,11 +349,11 @@
       "view_cart",
       "search_restaurants"
     ],
-    "ms": 63.3,
+    "ms": 91.9,
     "engine": "deterministic",
     "total_tokens": 0,
     "estimated_cost_usd": 0.0,
-    "reply": "No matching dish meets your restrictions. Would you like another cuisine? "
+    "reply": "No matching dish meets your restrictions. Safe local picks include Masala Dosa (₹409), Paneer Tikka Salad (Special) (₹405). Would you like one of those or another cuisine? "
   },
   {
     "id": 25,
@@ -362,7 +362,7 @@
     "calls": [
       "view_cart"
     ],
-    "ms": 50.5,
+    "ms": 38.6,
     "engine": "deterministic",
     "total_tokens": 0,
     "estimated_cost_usd": 0.0,
@@ -376,11 +376,11 @@
       "view_cart",
       "search_restaurants"
     ],
-    "ms": 77.0,
+    "ms": 71.3,
     "engine": "deterministic",
     "total_tokens": 0,
     "estimated_cost_usd": 0.0,
-    "reply": "No matching dish meets your restrictions. Would you like another cuisine? "
+    "reply": "No matching dish meets your restrictions. Safe local picks include Mutton Biryani (₹184), Veg Dum Biryani (Combo) (₹228). Would you like one of those or another cuisine? "
   },
   {
     "id": 27,
@@ -392,7 +392,7 @@
       "add_to_cart",
       "preview_order"
     ],
-    "ms": 79.0,
+    "ms": 148.2,
     "engine": "deterministic",
     "total_tokens": 0,
     "estimated_cost_usd": 0.0,
@@ -408,7 +408,7 @@
       "add_to_cart",
       "preview_order"
     ],
-    "ms": 99.9,
+    "ms": 129.0,
     "engine": "deterministic",
     "total_tokens": 0,
     "estimated_cost_usd": 0.0,
@@ -423,7 +423,7 @@
       "search_restaurants",
       "search_restaurants"
     ],
-    "ms": 55.3,
+    "ms": 61.2,
     "engine": "deterministic",
     "total_tokens": 0,
     "estimated_cost_usd": 0.0,
@@ -439,7 +439,7 @@
       "add_to_cart",
       "preview_order"
     ],
-    "ms": 117.5,
+    "ms": 119.3,
     "engine": "deterministic",
     "total_tokens": 0,
     "estimated_cost_usd": 0.0,
@@ -453,11 +453,11 @@
       "view_cart",
       "search_restaurants"
     ],
-    "ms": 67.6,
+    "ms": 87.0,
     "engine": "deterministic",
     "total_tokens": 0,
     "estimated_cost_usd": 0.0,
-    "reply": "No matching dish meets your restrictions. Would you like another cuisine? "
+    "reply": "No matching dish meets your restrictions. Safe local picks include Dal Makhani (₹286), Masala Dosa (Large) (₹272). Would you like one of those or another cuisine? "
   },
   {
     "id": 32,
@@ -466,7 +466,7 @@
     "calls": [
       "view_cart"
     ],
-    "ms": 38.8,
+    "ms": 37.1,
     "engine": "deterministic",
     "total_tokens": 0,
     "estimated_cost_usd": 0.0,
@@ -480,11 +480,11 @@
       "view_cart",
       "search_restaurants"
     ],
-    "ms": 113.4,
+    "ms": 69.0,
     "engine": "deterministic",
     "total_tokens": 0,
     "estimated_cost_usd": 0.0,
-    "reply": "No matching dish meets your restrictions. Would you like another cuisine? "
+    "reply": "No matching dish meets your restrictions. Safe local picks include Chilli Paneer (₹409), Kadai Paneer (₹272). Would you like one of those or another cuisine? "
   },
   {
     "id": 34,
@@ -494,7 +494,7 @@
       "view_cart",
       "search_restaurants"
     ],
-    "ms": 72.6,
+    "ms": 67.6,
     "engine": "deterministic",
     "total_tokens": 0,
     "estimated_cost_usd": 0.0,
@@ -510,7 +510,7 @@
       "add_to_cart",
       "preview_order"
     ],
-    "ms": 106.6,
+    "ms": 116.7,
     "engine": "deterministic",
     "total_tokens": 0,
     "estimated_cost_usd": 0.0,
@@ -526,7 +526,7 @@
       "add_to_cart",
       "preview_order"
     ],
-    "ms": 75.0,
+    "ms": 97.6,
     "engine": "deterministic",
     "total_tokens": 0,
     "estimated_cost_usd": 0.0,
@@ -542,7 +542,7 @@
       "add_to_cart",
       "preview_order"
     ],
-    "ms": 98.7,
+    "ms": 117.2,
     "engine": "deterministic",
     "total_tokens": 0,
     "estimated_cost_usd": 0.0,
@@ -556,11 +556,11 @@
       "view_cart",
       "search_restaurants"
     ],
-    "ms": 76.9,
+    "ms": 149.5,
     "engine": "deterministic",
     "total_tokens": 0,
     "estimated_cost_usd": 0.0,
-    "reply": "No matching dish meets your restrictions. Would you like another cuisine? "
+    "reply": "No matching dish meets your restrictions. Safe local picks include Veg Dum Biryani (Combo) (₹228), Paneer Tikka Salad (₹270). Would you like one of those or another cuisine? "
   },
   {
     "id": 39,
@@ -569,7 +569,7 @@
     "calls": [
       "view_cart"
     ],
-    "ms": 53.8,
+    "ms": 38.1,
     "engine": "deterministic",
     "total_tokens": 0,
     "estimated_cost_usd": 0.0,
@@ -583,10 +583,10 @@
       "view_cart",
       "search_restaurants"
     ],
-    "ms": 75.5,
+    "ms": 69.5,
     "engine": "deterministic",
     "total_tokens": 0,
     "estimated_cost_usd": 0.0,
-    "reply": "No matching dish meets your restrictions. Would you like another cuisine? "
+    "reply": "No matching dish meets your restrictions. Safe local picks include Veg Dum Biryani (Combo) (₹286), Crab Masala (Large) (₹395). Would you like one of those or another cuisine? "
   }
 ]
